@@ -37,3 +37,17 @@ service-account*.json
 .venv-local/
 backend/var/
 7. QC analytics and RCA Use case/
+
+# Parked deployment work: retained locally, excluded from normal git add.
+/.dockerignore
+/backend/Dockerfile
+/frontend/Dockerfile
+/infra/compose.uat.yaml
+/infra/nginx.conf
+/infra/uat.env.example
+/docs/CONFIGURATION.md
+/docs/DATABASE_SCHEMA.md
+/docs/DEPLOYMENT.md
+/docs/LOCAL_DEVELOPMENT.md
+/docs/UAT_VERIFICATION.md
+/CONTRIBUTING.md

@@ -1,5 +1,6 @@
 """One terminal owns the local database, API and ingestion/indexing worker."""
 
+import json
 import socket
 import subprocess
 import time
@@ -14,6 +15,27 @@ from local_runtime import (
     stop_database,
 )
 
+from app.core.config import settings
+
+
+def network_addresses():
+    """IPv4 addresses used for LAN URLs and exact browser-origin checks."""
+    try:
+        addresses = socket.getaddrinfo(socket.gethostname(), None, socket.AF_INET)
+    except OSError:
+        return []
+    return sorted({info[4][0] for info in addresses if not info[4][0].startswith(("127.", "0."))})
+
+
+def server_environment(config, addresses):
+    env = local_env(config)
+    # Vite preserves the browser Origin when proxying /api. Permit this server's
+    # exact LAN origins so login and other mutations work from remote browsers.
+    env["CORS_ORIGINS"] = json.dumps(
+        sorted({*settings.cors_origins, *(f"http://{ip}:5173" for ip in addresses)})
+    )
+    return env
+
 
 def main():
     config = load_config()
@@ -25,7 +47,8 @@ def main():
     started_database = start_database(config)
     children = []
     try:
-        env = local_env(config)
+        addresses = network_addresses()
+        env = server_environment(config, addresses)
         migrate(env)
         children.append(
             subprocess.Popen(
@@ -39,7 +62,7 @@ def main():
                     "uvicorn",
                     "app.main:app",
                     "--host",
-                    "127.0.0.1",
+                    "0.0.0.0",
                     "--port",
                     "8000",
                     "--loop",
@@ -52,9 +75,13 @@ def main():
             )
         )
         print(
-            "Local backend: http://127.0.0.1:8000/docs (worker included; Ctrl+C to stop)",
+            "Backend listening on 0.0.0.0:8000 (worker included; Ctrl+C to stop)",
             flush=True,
         )
+        print("Frontend: http://127.0.0.1:5173", flush=True)
+        for address in addresses:
+            print(f"Network frontend: http://{address}:5173", flush=True)
+            print(f"Network API docs: http://{address}:8000/docs", flush=True)
         while all(child.poll() is None for child in children):
             time.sleep(0.5)
         raise RuntimeError("A backend service exited; see its error above.")

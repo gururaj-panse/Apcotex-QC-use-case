@@ -1,548 +1,280 @@
 # Apcotex Complaint Intelligence
 
-React + Vite, FastAPI, PostgreSQL and Qdrant application for complaint investigation,
-RCA/CAPA drafting, combined manager approval and effectiveness tracking. Business
-records and original files are persisted by the backend. OpenAI integration uses
-OpenAI's official Python SDK; there is no offline RCA or embedding fallback.
+Evidence-based quality complaint investigation, root cause analysis, and corrective action management.
 
-**Live OpenAI execution remains unverified until a valid API key and model access are configured.**
-The source HTML and supplied logo remain intact. No customer source files, credentials
-or runtime storage should be committed.
+![Version](https://img.shields.io/badge/version-0.1.0-blue)
+![Python](https://img.shields.io/badge/python-3.12%2B-blue)
+![Node](https://img.shields.io/badge/node-22.12%2B-green)
 
-## Repository
+## Contents
 
-| Directory                     | Responsibility                                                        |
-| ----------------------------- | --------------------------------------------------------------------- |
-| frontend/src/app              | Routes, application shell, async workspace and session providers      |
-| frontend/src/features         | Complaint, email, evidence, RCA/CAPA, approvals, reports and admin UI |
-| frontend/src/domain           | Types and presentation-side workflow checks                           |
-| frontend/src/services         | Credentialed API clients and backend file operations                  |
-| frontend/src/services/mock    | Legacy fixtures used by tests; no runtime fallback                    |
-| backend/app/modules/auth      | Database-backed authentication and central RBAC                       |
-| backend/app/modules/cases     | Persistence, versioned workflow, sources and PDF reports              |
-| backend/app/modules/knowledge | Parsing, ingestion, jobs, embeddings, retrieval, context and OpenAI   |
-| database/migrations           | Alembic revisions for auth, cases, email uniqueness and local vectors |
-| infra                         | Local PostgreSQL and persistent Qdrant Compose services               |
-| docs                          | Architecture, ingestion findings, API boundaries and verification     |
-| backend/var                   | Ignored runtime originals; back up alongside PostgreSQL and Qdrant    |
+- [Overview](#overview)
+- [Key features](#key-features)
+- [Screenshots and demo](#screenshots-and-demo)
+- [System architecture](#system-architecture)
+- [Technology stack](#technology-stack)
+- [Project structure](#project-structure)
+- [Prerequisites](#prerequisites)
+- [Installation and setup](#installation-and-setup)
+- [Environment variables](#environment-variables)
+- [Running the application](#running-the-application)
+- [Application workflow](#application-workflow)
+- [API documentation](#api-documentation)
+- [Database design](#database-design)
+- [Testing](#testing)
+- [Deployment](#deployment)
+- [Troubleshooting](#troubleshooting)
+- [Security considerations](#security-considerations)
+- [Contributing](#contributing)
+- [License and acknowledgements](#license-and-acknowledgements)
 
-## Run the local demo without Docker
+## Overview
 
-Open two PowerShell terminals in this repository folder. This checkout is configured
-with a separate local copy of the existing database, accounts and embeddings.
+Apcotex Complaint Intelligence connects customer communications, QC measurements, investigation evidence, and approval decisions in a versioned complaint record. It supports the Valia and Taloja plants and preserves original source files alongside parsed findings.
 
-**Terminal 1 - backend:**
+Quality Officers prepare investigations and RCA/CAPA drafts. Quality Managers review the combined package and verify closure. Administrators manage users and operational settings. Human review controls cause validation and approval; generated text does not establish a root cause.
 
-```powershell
-npm run dev:backend
+## Key features
+
+- Role-based access with database-backed sessions and revocation.
+- Complaint registration, revision history, optimistic concurrency, approval, return, reopening, and closure.
+- Email import with attachments, duplicate detection, and reviewed complaint associations.
+- Document parsing and deterministic QC comparisons, including automatic workbook parameter detection.
+- OpenAI RCA and CAPA drafting with source references, context coverage, and generation metadata.
+- Retrieval from eligible approved history using Qdrant; PostgreSQL vector storage for the small local demo.
+- PDF reports and downloadable Outlook `.eml` drafts containing the approved report. Sending remains a user action in Outlook.
+- Dashboard, reports, analytics, and local register search. The chat screen searches loaded records; it is not a general AI assistant.
+
+## Screenshots and demo
+
+No sanitized application screenshots are committed. The [original HTML mockup](Apcotex_RCA_CAPA_Interactive_Mockup_v9.html) is a design reference, not the deployed application. Use the [synthetic test guide](examples/synthetic-p8815/QUALITY-OFFICER-TEST-GUIDE.md) for sample investigation material.
+
+For an already initialized Windows demo, run `npm run dev:backend` and `npm run dev:frontend` in separate terminals. Open <http://127.0.0.1:5173/login>. See [Installation and setup](#installation-and-setup) for fresh native PostgreSQL setup. A fresh database has no default accounts or passwords.
+
+## System architecture
+
+```mermaid
+flowchart LR
+    Browser[Browser on localhost or server IP] --> Web[Vite frontend on port 5173]
+    Web -->|/api/v1 proxy| API[FastAPI API on port 8000]
+    API --> DB[(PostgreSQL)]
+    API --> Files[(Immutable source files)]
+    API --> Vectors[(Qdrant or PostgreSQL vectors)]
+    API --> AI[OpenAI API]
+    Worker[Python job worker] --> DB
+    Worker --> Files
+    Worker --> Vectors
+    Worker --> AI
+    Migrate[Alembic migrations] --> DB
 ```
 
-**Terminal 2 - frontend:**
+Frontend and backend listen on `0.0.0.0`; browser requests reach the backend through Vite's `/api` proxy. The Windows launcher starts native PostgreSQL, migrations, API, and worker together. It uses PostgreSQL vector storage for the small demo. See [Architecture](docs/architecture.md) for module responsibilities.
 
-```powershell
-npm run dev:frontend
+## Technology stack
+
+| Layer         | Implementation                                                        |
+| ------------- | --------------------------------------------------------------------- |
+| Web UI        | React 19, TypeScript 5.9, React Router 7, Vite 7                      |
+| API           | Python 3.12+, FastAPI, Uvicorn, Pydantic Settings                     |
+| Persistence   | SQLAlchemy 2, Psycopg 3, PostgreSQL, Alembic                          |
+| Knowledge     | OpenAI Python SDK, Qdrant REST API, optional local PostgreSQL vectors |
+| Files/reports | OpenPyXL, xlrd, pypdf, ReportLab, MIME email parsing                  |
+| Quality       | Vitest, Testing Library, ESLint, pytest, Ruff, Prettier               |
+
+Exact resolutions are in `package-lock.json` and `backend/uv.lock`. CI uses Node 24. The Windows launcher uses installed native PostgreSQL binaries.
+
+## Project structure
+
+```text
+.
+|-- frontend/
+|   |-- src/app/             # Routing, workspace and session state
+|   |-- src/features/        # Investigation, approvals, reports and admin UI
+|   |-- src/services/        # API clients and test fixtures
+|   `-- public/              # Brand and report assets
+|-- backend/
+|   |-- app/core/            # Settings and logging
+|   |-- app/db/              # Shared SQLAlchemy sessions
+|   |-- app/modules/         # auth, cases and knowledge
+|   |-- scripts/             # Local launchers and data/test utilities
+|   `-- tests/
+|-- database/migrations/    # Alembic schema history
+|-- infra/                  # Existing optional local database/vector infrastructure
+|-- docs/                   # Technical and workflow documentation
+|-- examples/               # Synthetic test material
+`-- .github/workflows/      # Quality checks
 ```
 
-Open [http://127.0.0.1:5173/login](http://127.0.0.1:5173/login). Use the existing
-`admin`, `manager` or `officer` accounts; passwords are in the ignored
-[Demo Access Guide](artifacts/DEMO_ACCESS.md). Keep both terminals open.
-Press **Ctrl+C** in each to stop. Restart using the same two commands.
+Runtime data, generated outputs, populated environment files, and parked deployment files are ignored.
 
-The backend command starts a project-owned native PostgreSQL database on loopback
-port **55433**, applies migrations, and runs both the API on **8000** and the
-background ingestion/indexing worker. The frontend stays on **5173** and proxies
-`/api` to the backend. The launcher handles this machine's Python runtime fallback.
-No Docker command or separate worker terminal is needed.
+## Prerequisites
 
-Demo vectors are persisted in PostgreSQL and ranked by cosine similarity in Python.
-This is intended for the current small demo dataset. OpenAI embeddings and RCA/CAPA
-still use the real provider and the existing key in `backend/.env`.
-The normal Qdrant integration remains available for larger installations.
+- Node.js **22.12+**; CI uses Node 24.
+- Python **3.12+** and [uv](https://docs.astral.sh/uv/).
+- Windows PowerShell and native PostgreSQL binaries for the bundled launcher. Set `POSTGRES_BIN` when binaries are outside `C:/Program Files/PostgreSQL/*/bin`.
+- OpenAI API key and model access for embeddings, historical retrieval, and AI drafting. Core record management works without the key.
 
-Local data and connection settings live under ignored `backend/var/local-demo/`.
-Original uploaded files continue using `backend/var/`. Back up the entire `backend/var`
-directory with the database stopped. The original Docker database and Qdrant data
-remain intact; changes made in the local demo are independent and are **not synced**
-back to Docker. Do not delete this folder to reset a running demo.
+Docker is not required for the native Windows setup below. Existing optional infrastructure instructions remain in [infra/README.md](infra/README.md).
 
-If port 8000 is occupied, stop the previous backend first. The frontend refuses to
-silently choose a different port. Use `127.0.0.1` consistently for session cookies.
-[API documentation](http://127.0.0.1:8000/docs) is available while the backend runs.
+## Installation and setup
 
-### One-time Docker-free setup on another checkout
-
-Requirements: Windows PowerShell, Node.js 22.12+, Python 3.12+, backend dependencies,
-and **native PostgreSQL binaries** (already installed on this machine).
-Set `POSTGRES_BIN` if they are outside `C:/Program Files/PostgreSQL/*/bin`.
-Copy environment examples only when missing, install `npm ci` and backend dependencies
-with `uv sync --locked` using `UV_PROJECT_ENVIRONMENT=.venv-local`, and configure the
-OpenAI key in `backend/.env` for AI operations.
-
-To copy an existing configured database and its current Qdrant embeddings, keep those
-services running for this one-time operation, then run from the repository root:
-
-```powershell
-npm run setup:local -- -ImportCurrent
-```
-
-This creates a consistent database dump at
-`backend/var/local-demo/original-database.dump`, copies records in a consistent snapshot
-into the application's schema in a new native cluster, and copies the active embedding
-collection without OpenAI calls. Existing
-accounts/passwords and complaint records are retained. Stop the old backend/worker
-before using the local copy. Once setup succeeds, Docker is no longer needed for
-this demo. Repeating setup after success leaves the local data unchanged.
-
-For a fresh empty demo instead, run `npm run setup:local`; it prompts for an initial
-Admin account. Create Manager/Officer accounts in Admin Settings. Existing imported
-accounts are never bootstrapped or overwritten.
-
-The Docker-based alternative and its manual worker commands are documented below.
-
-## Fresh-checkout setup (Docker alternative)
-
-Requirements: Node.js 22.12+ (24 recommended), Python 3.12+, uv and Docker Desktop
-or your own PostgreSQL/Qdrant services.
-
-Run these steps **once on a fresh checkout**. All commands start in the repository root.
-
-### 1. Create the local configuration files
-
-These commands copy examples only when the destination does not already exist:
-
-```powershell
-if (!(Test-Path infra/.env)) { Copy-Item infra/.env.example infra/.env }
-if (!(Test-Path backend/.env)) { Copy-Item backend/.env.example backend/.env }
-if (!(Test-Path frontend/.env.local)) { Copy-Item frontend/.env.example frontend/.env.local }
-notepad infra/.env
-notepad backend/.env
-```
-
-Save the files after setting:
-
-- In `infra/.env`: `POSTGRES_USER`, `POSTGRES_PASSWORD`, `POSTGRES_DB` and
-  `POSTGRES_PORT`. Use port `55432` to match this guide and avoid a local service on 5432.
-- In `backend/.env`: a matching `DATABASE_URL`, for example
-  `postgresql+psycopg://apcotex:YOUR_URL_ENCODED_PASSWORD@127.0.0.1:55432/apcotex`
-  when the database user and name are both `apcotex`. URL-encode special characters
-  in the password for this URL; keep the original password in `infra/.env`.
-- Keep `APP_ENV=development` and `QDRANT_URL=http://127.0.0.1:6333` for local use.
-  Set `OPENAI_API_KEY` for embeddings and RCA/CAPA generation. A blank key allows
-  sign-in and record management, but AI operations require a valid key and model access.
-
-The example files default to port `5432`; change **both** the Compose port and the
-port in `DATABASE_URL` if using `55432`. Keep `VITE_API_BASE_URL=/api/v1` in the
-frontend configuration.
-
-### 2. Install dependencies
+Start in the repository root. Preserve existing configuration and data.
 
 ```powershell
 npm ci
+if (!(Test-Path backend/.env)) { Copy-Item backend/.env.example backend/.env }
+if (!(Test-Path frontend/.env.local)) { Copy-Item frontend/.env.example frontend/.env.local }
 Set-Location backend
 $env:UV_PROJECT_ENVIRONMENT = '.venv-local'
 uv sync --locked
 Set-Location ..
+npm run setup:local
 ```
 
-### 3. Start infrastructure and initialize the database
+The setup creates a project-owned PostgreSQL cluster on loopback port 55433, applies migrations, and prompts for the first Admin. Enter a confirmed password of at least 12 characters. Create Manager and Officer accounts in Admin Settings. Existing initialized demo data is retained.
 
-Start Docker Desktop, then run:
+Set `OPENAI_API_KEY` privately in `backend/.env` when using AI features. Keep local environment files out of Git. The native launcher stores its database configuration under ignored `backend/var/local-demo/` and overrides the backend database destination at runtime. Original uploads remain under `backend/var`.
+
+For an existing independently managed PostgreSQL/Qdrant installation, follow [infrastructure setup](infra/README.md) and [database migrations](database/README.md), then run API and worker separately as described below.
+
+## Environment variables
+
+| Setting                                    | Purpose                                     | Configuration                                                          |
+| ------------------------------------------ | ------------------------------------------- | ---------------------------------------------------------------------- |
+| `APP_ENV`                                  | Session cookie security                     | Native launcher uses `development`; Secure cookies outside development |
+| `DATABASE_URL`                             | SQLAlchemy PostgreSQL destination           | Native launcher injects its private local database URL                 |
+| `CORS_ORIGINS`                             | Allowed browser origins and mutation checks | JSON array; launcher adds detected server IPv4 origins on port 5173    |
+| `VITE_API_BASE_URL`                        | Public JSON API prefix                      | Keep `/api/v1` for the frontend proxy and file/report routes           |
+| `STORAGE_ROOT`                             | Immutable upload storage                    | Defaults to `backend/var`                                              |
+| `VECTOR_STORE`                             | Vector backend                              | Native demo uses `postgres`; normal integration supports `qdrant`      |
+| `QDRANT_URL` / `QDRANT_API_KEY`            | Optional Qdrant destination/authentication  | Configure only when using Qdrant                                       |
+| `OPENAI_API_KEY`                           | Backend-only provider credential            | Never place credentials in frontend environment variables              |
+| `OPENAI_MODEL`                             | Generation model                            | Existing default `gpt-6-luna`; verify account access                   |
+| `EMBEDDING_MODEL` / `EMBEDDING_DIMENSIONS` | Embedding configuration                     | Defaults: `text-embedding-3-small` / `1536`                            |
+| `SESSION_SECONDS`                          | Session lifetime                            | Default 28800 seconds                                                  |
+
+See [backend example](backend/.env.example) and [frontend example](frontend/.env.example). Process environment values override backend `.env`. Vite exposes only public `VITE_API_` settings; local demo passwords are excluded from browser code. Never use `0.0.0.0` as a database or proxy destination.
+
+## Running the application
+
+For the initialized Windows setup, open two terminals at the repository root:
 
 ```powershell
-docker compose --env-file infra/.env -f infra/compose.yaml up -d postgres qdrant
-docker compose --env-file infra/.env -f infra/compose.yaml ps
+# Terminal 1: database, migrations, API and worker
+npm run dev:backend
 ```
 
-Wait until `postgres` is healthy, then run:
-
 ```powershell
-Set-Location backend
-.\.venv-local\Scripts\python.exe -m alembic -c ../database/alembic.ini upgrade head
-.\.venv-local\Scripts\python.exe -m app.modules.auth.bootstrap
-Set-Location ..
-```
-
-Bootstrap prompts for the initial Admin username and confirmed password, requires
-12–256 characters, and refuses if an Admin already exists. Use Admin Settings to
-create Manager and Officer accounts. There are no hardcoded production users.
-
-Skip bootstrap when using an existing database with an Admin account.
-
-### 4. Run the three application services
-
-Start the API, worker and frontend in separate terminals from the repository root:
-
-```powershell
-# Terminal 1
-Set-Location backend
-.\.venv-local\Scripts\python.exe -m uvicorn app.main:app --host 127.0.0.1 --port 8000
-# Terminal 2
-Set-Location backend
-.\.venv-local\Scripts\python.exe -m app.modules.knowledge.worker
-# Terminal 3
+# Terminal 2: frontend
 npm run dev:frontend
 ```
 
-Use [Windows runtime fallback](#windows-runtime-fallback) if the project interpreter
-is blocked. Open http://127.0.0.1:5173/login. Fresh databases have no imported complaints;
-use the Admin account to create Manager and Officer users.
+The frontend listens on **`0.0.0.0:5173`**, and the API listens on **`0.0.0.0:8000`**. Vite prints network URLs; the backend launcher also prints detected server IP addresses. Open `http://127.0.0.1:5173` locally or `http://YOUR_SERVER_IP:5173` from another computer. Allow inbound TCP **5173** through the host firewall. Normal frontend requests use the proxy, so only port 5173 needs to be reachable by testers.
 
-### Windows runtime fallback
+The backend launcher adds exact detected IPv4 origins for login and mutations without rewriting `.env`. It keeps database connections on loopback. Restart both commands after changing listener settings or the server IP.
 
-Use this alternative on the configured machine when `.venv-local` reports
-`uv trampoline failed to spawn Python child process`, `permission denied`, or a
-Windows Application Control DLL error. It uses the installed system Python 3.14
-and the existing local dependencies without changing Windows policy.
-
-**Terminal 1 — backend**, starting in the repository root:
+For an independently running database, start these in separate terminals from `backend`:
 
 ```powershell
-Set-Location backend
-$apcotexProjectDeps = (Resolve-Path .venv-local/Lib/site-packages).Path
-$apcotexPureDeps = (Resolve-Path ../artifacts/apcotex-pure-runtime).Path
-$env:PYTHONPATH = "$apcotexPureDeps;$apcotexProjectDeps;$(Get-Location)"
-& 'C:/Program Files/Python314/python.exe' -S -m alembic -c ../database/alembic.ini upgrade head
-& 'C:/Program Files/Python314/python.exe' -S -m uvicorn app.main:app --host 127.0.0.1 --port 8000 --loop asyncio --http h11
+uv run uvicorn app.main:app --host 0.0.0.0 --port 8000
+uv run python -m app.modules.knowledge.worker
 ```
 
-**Terminal 2 — worker**, starting in the repository root:
+For manual API startup, add the exact `http://YOUR_SERVER_IP:5173` browser origin to `CORS_ORIGINS` in `backend/.env` and restart the API. Use the same hostname consistently for cookies. `0.0.0.0` is a listening address, not the URL to open.
 
-```powershell
-Set-Location backend
-$apcotexProjectDeps = (Resolve-Path .venv-local/Lib/site-packages).Path
-$apcotexPureDeps = (Resolve-Path ../artifacts/apcotex-pure-runtime).Path
-$env:PYTHONPATH = "$apcotexPureDeps;$apcotexProjectDeps;$(Get-Location)"
-& 'C:/Program Files/Python314/python.exe' -S -m app.modules.knowledge.worker
+`npm run build` creates `frontend/dist`. `npm run preview` is a static preview and does not provide Vite's development API proxy.
+
+## Application workflow
+
+```mermaid
+flowchart LR
+    Register[Register complaint] --> Investigate[Review summary and evidence]
+    Investigate --> Draft[Compare QC and prepare RCA/CAPA]
+    Draft --> Submit[Awaiting approval]
+    Submit --> Decision{Manager review}
+    Decision -->|Return| Returned[Returned with comments]
+    Returned --> Investigate
+    Decision -->|Approve| Approved[Approved package]
+    Approved --> Verify[Verify implementation and three supplies]
+    Verify --> Closed[Manager closes complaint]
+    Approved --> History[Eligible history indexing]
+    Closed --> History
+    Closed -->|Manager reopens| Investigate
 ```
 
-Start the frontend in terminal 3 using `npm run dev:frontend`. If initializing a **new database**
-with this fallback, run the following in terminal 1 after migration and before Uvicorn:
+Submission requires reviewed evidence, a validated cause, occurrence/outflow conclusions, and complete cause-linked actions. Closure requires implementation evidence and three satisfactory documented supplies. Reopening or revising an approved investigation revokes retrieval eligibility until reapproval. See [RBAC](docs/rbac.md), [RAG pipeline](docs/rag-pipeline.md), and [report format](docs/rca-report-format.md).
+
+## API documentation
+
+Local interactive docs: <http://127.0.0.1:8000/docs>. Full schema: `/openapi.json`. Application endpoints use `/api/v1`.
+
+| Method | Endpoint                                  | Purpose                   |
+| ------ | ----------------------------------------- | ------------------------- |
+| GET    | `/api/v1/health`                          | Process liveness          |
+| POST   | `/api/v1/auth/login`                      | Create a session          |
+| GET    | `/api/v1/workspace`                       | Role-filtered workspace   |
+| POST   | `/api/v1/complaints`                      | Register a complaint      |
+| POST   | `/api/v1/complaints/{id}/review`          | Manager decision          |
+| POST   | `/api/v1/complaints/{id}/generate/{task}` | Officer RCA/CAPA drafting |
+
+See [API integration](docs/api-integration.md) for the endpoint catalog and error semantics. Mutations require an allowed `Origin`, `X-Requested-With: Apcotex`, and the session cookie.
+
+## Database design
+
+PostgreSQL stores users, hashed sessions, complaint documents, version snapshots, file metadata, emails, generation runs, job leases, and runtime settings. Uploads live on persistent storage; Qdrant stores derived vectors. Alembic owns schema changes; application startup does not create tables.
+
+See [Database schema management](database/README.md) and the [RAG pipeline](docs/rag-pipeline.md) for schema and persistence details.
+
+## Testing
 
 ```powershell
-& 'C:/Program Files/Python314/python.exe' -S -m app.modules.auth.bootstrap
-```
-
-The ignored `artifacts/apcotex-pure-runtime` folder contains SQLAlchemy 2.1.9 built
-with its supported pure-Python option because Windows blocked its optional compiled
-extension. If that folder is missing, recreate it from the repository root before
-running the fallback:
-
-```powershell
-$env:DISABLE_SQLALCHEMY_CEXT = '1'
-uv pip install --python 'C:/Program Files/Python314/python.exe' --target artifacts/apcotex-pure-runtime --no-deps --no-binary sqlalchemy 'SQLAlchemy==2.1.9'
-Remove-Item Env:DISABLE_SQLALCHEMY_CEXT
-```
-
-### Docker alternative troubleshooting
-
-- **Login fails or the browser shows an API/proxy error:** confirm Docker Desktop,
-  healthy PostgreSQL and the backend on port 8000 are running. A Vite page alone
-  cannot authenticate users. Check the backend terminal for the actual error.
-- **Database connection fails:** check that `DATABASE_URL` matches `infra/.env`,
-  including the password and host port (`55432` on this checkout).
-- **Port 5173 is in use:** stop the previous frontend with Ctrl+C and rerun the
-  frontend command. `--strictPort` prevents Vite from silently changing the login URL.
-- **Ingestion or indexing stays queued:** keep the worker running and confirm Qdrant
-  is reachable. Jobs blocked by a missing OpenAI key can be retried in Admin Settings
-  after configuring the key and restarting both the backend and worker.
-
-### Environment variables
-
-| Variable             | Purpose                                                                   |
-| -------------------- | ------------------------------------------------------------------------- |
-| DATABASE_URL         | Required SQLAlchemy PostgreSQL URL; URL-encode password characters        |
-| VECTOR_STORE         | qdrant normally; local launcher selects postgres automatically            |
-| APP_ENV              | development permits local HTTP; other values require Secure HTTPS cookies |
-| CORS_ORIGINS         | JSON array of exact frontend origins                                      |
-| SESSION_SECONDS      | Absolute session lifetime; default 28800                                  |
-| LOG_LEVEL            | Default INFO; avoid sensitive-content logging                             |
-| OPENAI_API_KEY       | Backend-only OpenAI API key; blank currently                              |
-| OPENAI_MODEL         | Generation model ID; default gpt-6-luna                                   |
-| EMBEDDING_MODEL      | Default text-embedding-3-small                                            |
-| EMBEDDING_DIMENSIONS | Default 1536; changing model/dimensions selects a new collection          |
-| QDRANT_URL           | Default http://127.0.0.1:6333                                             |
-| QDRANT_API_KEY       | Optional local; configure access controls in deployment                   |
-| STORAGE_ROOT         | Optional persistent originals path; defaults to backend/var               |
-| MAX_UPLOAD_BYTES     | Backend limit; default 26214400; UI uses a 20 MB limit                    |
-| CONTEXT_TOKEN_LIMIT  | Default 24000 input tokens; excess context is rejected                    |
-
-Compose reads POSTGRES_USER, POSTGRES_PASSWORD, POSTGRES_DB and POSTGRES_PORT.
-The configured local DATABASE_URL has this form:
-`postgresql+psycopg://postgres:<LOCAL_PASSWORD>@127.0.0.1:55432/apcotex`.
-Keep real values in ignored environment files. Frontend `VITE_API_BASE_URL` defaults
-to `/api/v1`; never put provider keys or production passwords in VITE variables.
-
-## OpenAI and knowledge setup
-
-Set `OPENAI_API_KEY` and `OPENAI_MODEL` in `backend/.env`, then restart both API and
-worker. Admin Settings can save a generation model override; clear it to use the
-environment model. Model selection has not been exercised against your OpenAI project.
-Do not paste keys into the browser UI or repository.
-
-The worker creates a persistent Qdrant collection on the first eligible index job.
-Collections are separated by embedding model and dimension. Approval queues indexing;
-missing keys leave jobs **blocked**. After configuration, retry blocked jobs in Admin
-Settings. The reindex button queues eligible cases only.
-
-Historical imports remain unverified. In **Approvals → Historical records awaiting validation**,
-a Manager must inspect the source, resolve any conflicting snapshot selection, and
-explicitly attest to a documented resolved RCA. Open or undocumented source records
-cannot become trusted history just because an Excel status was copied. Without a
-validated historical case, retrieval may correctly return no matches.
-
-As Officer: register a complaint → upload/review `.eml` communications → continue
-investigation → review evidence and summary → retrieve history / Run RCA with LLM →
-review hypotheses and verification evidence → Generate CAPA (separate OpenAI call) →
-complete owned, dated actions → submit the combined package. As Manager: review and
-approve or return. Approval is the knowledge-eligibility point. Effectiveness and
-three documented satisfactory supplies are required for closure; mandatory customer
-feedback remains TBD. Reopening revokes retrieval eligibility immediately.
-
-Current documents, reviewed email context, relevant historical chunks and deterministic
-numeric findings form the prompt. Model findings stay drafts/hypotheses; they cannot
-approve or validate a complaint. No runtime placeholder output is generated on failure.
-See [pipeline architecture and source findings](docs/rag-pipeline.md).
-
-### Historical ingestion
-
-The supplied folder is gitignored; originals are read only. From `backend`:
-
-```powershell
-.\.venv-local\Scripts\python.exe -m app.modules.knowledge.ingestion '../7. QC analytics and RCA Use case'
-```
-
-Run the worker to process queued files, or use `python -m app.modules.knowledge.worker --drain`
-for currently runnable jobs. Re-running the ingestion command reuses matching original
-path/plant/hash records. Source rows, hashes, sheet/row locators and conflicting versions
-are retained. This configured database is already ingested; no repeat import is required.
-
-On 1 December 2026: 41 originals processed, 17 email messages and 115 canonical complaint
-records (Valia 90; Taloja 25). The stated Valia count of 93 does not match canonical rows
-in these files. One complaint has a snapshot conflict. Thirty non-register rows and
-32 duplicate source-row records from initial reconciliation were archived, not deleted.
-None was automatically approved. OCR/manual-review limitations are listed in the source
-findings document and job/source metadata.
-
-## Authentication & Role-Based Access Control (RBAC)
-
-| Module / action              | Admin | Quality Manager | Quality Officer |
-| ---------------------------- | ----- | --------------- | --------------- |
-| Overview                     | Yes   | Yes             | Yes             |
-| Complaint Register           | No    | No              | Yes             |
-| Customer Communications      | No    | No              | Yes             |
-| Investigations               | No    | No              | Yes             |
-| Approval Screen              | No    | Yes             | No              |
-| Reports                      | Yes   | Yes             | Yes             |
-| Analytics                    | No    | Yes             | Yes             |
-| Chat with Data               | No    | Yes             | Yes             |
-| Admin Settings / accounts    | Yes   | No              | No              |
-| Approve Complaints           | No    | Yes             | No              |
-| Prepare Outlook report draft | No    | Yes             | No              |
-
-The central matrix is `backend/app/modules/auth/permissions.py`. There is no Admin
-superuser bypass. Managers read investigation details and associated communications
-inside approvals; they cannot use Officer mutation APIs or the communications library.
-Admin workspace responses redact investigation/source content; Admin can download
-reports under its Reports permission. The chat screen remains a keyword/status lookup;
-RAG generation lives in the Officer's workbench.
-
-Login verifies salted scrypt hashes and issues an opaque HttpOnly / SameSite=Strict
-cookie. PostgreSQL stores only token digests. Logout revokes the token; expiry,
-inactive accounts and revoked sessions return **401**. Authenticated permission failures
-return **403**, independently of hidden navigation/buttons. Five failed login attempts
-lock an existing account for 15 minutes. Malformed inputs return **422**, duplicate
-usernames and stale complaint versions return **409**. State-changing API requests
-require an allowed Origin and `X-Requested-With: Apcotex`; the client supplies these.
-
-Frontend protected routes consume server permissions, handle 401 immediately and
-recheck identity on focus/every 60 seconds. No auth token is stored in localStorage.
-Admin Settings supports account creation, role assignment, activation and password
-reset; changes revoke that account's sessions. Self-modification is denied.
-No public signup, MFA or password recovery is implemented.
-
-In a complaint’s **Report & history** tab, a Quality Officer can select **Send to QC Manager**
-once the RCA/CAPA is ready. The case and its report appear under **Approvals → Awaiting approval**.
-The Quality Manager can review the PDF and, after approval, download an Outlook `.eml` draft
-with the approved PDF attached. Open the draft in Outlook desktop to review and send it.
-For Outlook on the web, download the PDF with the internal annex unchecked and attach it to a new message.
-
-## Tests and verification
-
-```powershell
-npm test
 npm run lint
 npm run format:check
+npm test
 npm run build
 Set-Location backend
-.\.venv-local\Scripts\ruff.exe check app tests ../database/migrations
-.\.venv-local\Scripts\ruff.exe format --check app tests ../database/migrations
-.\.venv-local\Scripts\python.exe tests/run_postgres.py
+uv run ruff check . ../database/migrations
+uv run ruff format --check . ../database/migrations
+uv run pytest -q
 ```
 
-The Windows runner creates a disposable SCRAM PostgreSQL cluster on loopback 55439,
-applies all migrations and stops it after the suite. Set POSTGRES_BIN to override
-`C:/Program Files/PostgreSQL/18/bin`. It never uses the application database.
-Plain `pytest` defaults to isolated SQLite where supported; this machine's Application
-Control policy blocks the Python SQLite DLL, so use the PostgreSQL runner here.
-Never set TEST_DATABASE_URL to the live application database: tests reset test users.
+Backend tests default to isolated SQLite fixtures. Use `TEST_DATABASE_URL` only for a disposable database: fixtures delete users. Optional Qdrant integration skips if unavailable. For native PostgreSQL integration, run `uv run python tests/run_postgres.py` from `backend`; it creates a disposable cluster.
 
-Qdrant tests use synthetic test-only vectors in an isolated disposable collection and
-skip if Qdrant is unavailable. Generation contract tests use explicit test-only provider
-fakes; they verify context, structured drafts, separate RCA/CAPA calls and persistence,
-**not live OpenAI availability or output quality**. Missing-key behavior is tested.
-The PDF has also been rendered and visually inspected using synthetic case data.
+Mocks test code behavior, not live model quality. [Verification records](docs/verification.md) describe earlier snapshots; record the results for each new release separately.
 
-See [verification details](docs/verification.md) and [RBAC design](docs/rbac.md).
+## Deployment
 
-## Deployment and remaining work
+The current shared-server workflow uses the two commands in [Running the application](#running-the-application), with frontend port 5173 reachable from the tester network. Both listeners bind to `0.0.0.0`, and the browser uses the actual server IP.
 
-Live OpenAI embeddings, retrieval, RCA/CAPA and approval-to-index execution have been
-verified with an isolated synthetic P-8815 scenario (33 live checks). Validate output
-quality across reviewed real cases and operational rate limits before wider use.
-Historical counts, conflicting snapshots, source-to-case associations and missing OCR
-require business review. Formal complaint uploads are parsed and retained; automatic
-complaint-field inference is not yet implemented, so intake values are entered/confirmed
-manually. Source-template headings/tables are implemented; controlled report release
-and the alternate Garware 8D format require QA validation.
+Container deployment work is retained locally and excluded from Git for now. This repository change does not provision a remote environment or an HTTPS endpoint. For hosting beyond a controlled LAN trial, plan HTTPS, access restrictions, process supervision, backups, and monitoring with the environment owner.
 
-For deployment add HTTPS/same-origin API proxy, restricted service networking, persistent
-volume backups, retention, malware scanning, operational alerting and ingress throttling.
-Storage is local filesystem plus Compose volumes; do not deploy them ephemerally.
-Keep `.env`, `backend/var`, `artifacts`, source data and demo-credential files gitignored.
-No remote deployment or Git commit has been created.
+## Troubleshooting
 
-## OpenAI test complaint
+| Symptom                                         | Check                                                                                |
+| ----------------------------------------------- | ------------------------------------------------------------------------------------ |
+| Session disappears after login                  | Use one browser hostname consistently; non-development Secure cookies require HTTPS. |
+| Mutation returns 403                            | Exact browser origin in `CORS_ORIGINS`; preserve `Origin` and `X-Requested-With`.    |
+| Upload/PDF/email fails on a separate API origin | Use the same-origin frontend `/api` proxy for JSON, upload, email and PDF routes.    |
+| Parsing/indexing stays queued                   | Worker process and matching database/storage/vector settings.                        |
+| AI operation fails                              | Provider key, model permissions, egress, token limits, and blocked jobs.             |
+| Port occupied                                   | Stop the previous process or change the host port and matching local URL.            |
 
-Paste your key in the ignored `backend/.env` file at `OPENAI_API_KEY=`. Generation
-now uses OpenAI Responses API with `gpt-6-luna` and low reasoning effort by default.
-Embeddings use `text-embedding-3-small` at 1536 dimensions. Restart the API and worker
-after changing the environment. An old Gemini model override is ignored; an OpenAI
-override in Admin Settings takes precedence. Real RCA/CAPA requests and embeddings were
-verified on 2 December 2026; see the P-8815 validation report below.
+## Security considerations
 
-Source context is prepared locally before generation. Exact repeated text is combined
-with all original source locations preserved; there is no fixed 60-section limit.
-The existing 18,000-text-character budget per source and overall token limit remain.
-The Workbench reports complete coverage, or an explicit partial-context advisory when
-sections genuinely exceed the budget. This advisory is not a provider failure and does
-not automatically retry generation. Compaction uses no OpenAI calls or API credits.
+- Keep credentials, customer data, demo access guides, and runtime storage out of Git and images.
+- UAT requires HTTPS, exact origins, strong database credentials, private database/vector networking, and ingress authentication throttling.
+- Sessions use HttpOnly, SameSite=Strict cookies, Secure outside development, and hashed server-side tokens. Passwords use salted scrypt.
+- Backend roles and version checks enforce access; Admin does not grant investigation editing or approval.
+- OpenAI processing sends selected evidence/context externally. Approve data handling before using customer documents.
+- Patch and scan release dependencies/images; maintain encrypted, tested backups and monitor jobs, login failures, storage, and health.
+- SSO, MFA, self-service password recovery, distributed rate limiting, and automated disaster recovery are not implemented.
 
-Use the [synthetic complaint test pack](examples/synthetic-complaint/README.md) for
-uploadable inputs and expected numerical/RCA/CAPA checks. Keep that case unapproved
-in this business database. Existing source records and old vector collections are
-preserved; changing embedding models uses a separate collection and requires indexing
-eligible cases again.
+## Contributing
 
-## RCA/CAPA report format
+Keep changes focused, use synthetic data, include meaningful tests and documentation, and run quality checks before review. Describe behavior/configuration changes and verification in the pull request. Never commit secrets or private customer artifacts; review migrations on a disposable database before deployment.
 
-The Root Cause Analysis section includes the same fishbone overview shown in the RCA
-workbench, drawn from saved causes and their assessment statuses. Like the workbench,
-the overview shows up to six causes; the full descriptions and outflow details of every
-recorded cause follow below. The diagram is included in preview, download and print.
+## License and acknowledgements
 
-Reports follow the supplied Altek MKF3/R01 gridded form, including repeated logo/document
-headers, complaint and Five Whys tables, action plan and preparer/reviewer sign-off rows.
-The preview, download and **Open PDF / print** use the same backend PDF. Internal traceability
-is an optional annex, unchecked by default. Long content continues onto additional pages.
-Formatting an existing saved RCA uses no OpenAI calls. See [report layout and field mapping](docs/rca-report-format.md).
+No repository license is provided. Repository access does not establish open-source redistribution rights. The owner must choose a license before public distribution.
 
-## Automatic batch / QC comparison
-
-For a P-8815-style complaint, upload the complete workbook in **Investigation → Evidence**.
-After parsing, the comparison appears automatically. It pairs
-complaint and OK readings by DCS tag, processing stage and sample order, or QC sample type.
-The results appear under **DCS parameters** and **Batch processing parameters**. When an
-OK reading is missing, the workbook's stated specification or target supplies the reference
-where available. RCA and CAPA generation include these calculated findings.
-
-## P-8815 realistic synthetic RCA/CAPA validation
-
-Use the [Quality Officer testing guide](examples/synthetic-p8815/QUALITY-OFFICER-TEST-GUIDE.md)
-for exact registration values, the eight-sheet Excel complaint, two `.eml` messages,
-controlled crossover evidence, paired QC, expected RCA/CAPA and three-supply verification.
-All generated records are explicitly SYNTHETIC; originals remain unchanged.
-
-The earlier `Undetermined` was the model's evidence-limited conclusion, not a parsing
-fallback. The workbench now separates a probable explanation, supporting evidence,
-qualitative confidence and missing verification from human cause validation/approval.
-Source-excerpt omissions are disclosed and new approved-case attachments are traceable
-in historical retrieval. See [diagnosis and live results](docs/rca-investigation-validation.md).
-
-Run the actual, billable provider integration test from the root:
-
-```powershell
-backend/.venv-local/Scripts/python.exe backend/scripts/run_live_rca_validation.py --live
-```
-
-It uses disposable PostgreSQL on 55441 and a separate Qdrant collection, preserving the
-business database/knowledge base. It requires a real `OPENAI_API_KEY` in `backend/.env`,
-reachable Qdrant and installed PostgreSQL binaries (`POSTGRES_BIN` optional).
-`QDRANT_COLLECTION_PREFIX` defaults to `apcotex`; the runner overrides it only in its own
-process. No new database migration is required for the JSON assessment field.
-The complete real contexts, responses and checks are in
-`examples/synthetic-p8815/live-results/test-results.json`. No LLM responses are mocked in
-this runner. Contract/regression tests continue to use explicitly test-only providers.
-
-## Temporary approval of imported history for retrieval testing
-
-At the user's request, the 115 active imported historical records (90 Valia, 25 Taloja)
-were marked Approved and queued for the normal embedding/indexing worker on 2 December 2026.
-This is explicitly **test-only approval**, not an attestation that every source RCA is
-technically validated. Original legacy statuses, missing findings, hypotheses, conflicting
-snapshots and source files remain unchanged. Active newly registered investigations and
-archived duplicate imports are excluded. Normal API approval rules/RBAC remain unchanged.
-
-Retrieved test-approved excerpts carry an explicit warning and their original legacy status;
-the RCA prompt treats them as unverified historical context. Plant filters still apply.
-An ignored reversible snapshot is saved in `artifacts/history-test-approval-backup-*.json`.
-To revert, from `backend`, run the maintenance module with the exact saved snapshot path:
-
-```powershell
-python -m scripts.approve_history_for_retrieval_test --restore ../artifacts/history-test-approval-backup-TIMESTAMP.json
-```
-
-It restores only records still at the test-approved version, skips subsequently edited
-records, preserves an audit history and queues vector retraction/reindexing. Use the configured
-project Python/dependencies; this is a local development maintenance command, not a public API.
-
-For Windows Application Control errors, use the commands in
-[Windows runtime fallback](#windows-runtime-fallback).
-
-Historical result cards show the customer, batch/product and **Semantic similarity** from
-Qdrant's cosine retrieval score × 100, rounded to one decimal place (negative scores display
-as 0%). Scores are not rescaled relative to the other results, and are not calibrated
-probabilities, evidence-quality ratings or RCA confidence. They apply to the retrieved
-excerpt, so different sections of the same case can have different scores. Missing scores
-display as unavailable. Showing the percentage requires no additional LLM call or reindexing.
-
-## Investigation section saves
-
-Implementation evidence can be entered by the Quality Officer during Investigation,
-Returned or Approved stages. Each included action supports text and multiple file
-attachments (photos, PDFs or other files, up to 20 MB each). Enter text or upload evidence,
-optionally tick **Action implemented and verified**, then click **Save effectiveness**.
-Uploaded originals can be downloaded from the action; changing evidence clears its
-verification checkbox. Pending-approval and closed records remain locked. The three-supply
-fields can also be entered during Investigation, Returned or Approved stages. After selecting
-a supply's verification result, attach its photographs, PDFs or other files (up to 20 MB each).
-Save effectiveness to retain observations and attachments. Each supply requires its reference,
-a satisfactory result and written evidence or attached files for manager closure review.
-Reports list implementation and supply attachment references.
-
-Each CAPA action retains its fields when excluded. **Delete action** removes it from the
-CAPA plan and PDF; **Add Action** includes the same action again without creating a new row.
-Click **Save CAPA** to persist selections. Excluded actions remain visible in the CAPA editor
-but are omitted from report/annex action lists, implementation checks and historical CAPA
-indexing. Existing actions default to included. **Create new action** adds a separate blank row.
-
-The **Summary** tab contains the complaint review checkbox. Tick it and click **Save summary**.
-Evidence, RCA, CAPA and Effectiveness have their own explicit Save buttons; editing those
-sections does not clear the saved summary review. Changing the complaint details or linked
-communications still requires re-review of the summary. Starting a new revision also resets it.
-
-Section edits remain local until Save succeeds. Unsaved sections cannot be switched away
-from or used for retrieval, comparison, generation or submission; save first. File bytes are
-uploaded when selected, but their complaint associations/findings are committed with the
-section save. Generation and comparison continue saving their results through the existing
-backend endpoints. A failed section save retains the draft for retry, and does not falsely
-mark it saved. Manager approval/closure and backend version/permission checks are unchanged.
+The application uses supplied Apcotex branding and the original workflow mockup. Dependencies retain their own licenses. Their inclusion does not grant rights to Apcotex marks or customer data.
