@@ -6,28 +6,6 @@ Evidence-based quality complaint investigation, root cause analysis, and correct
 ![Python](https://img.shields.io/badge/python-3.12%2B-blue)
 ![Node](https://img.shields.io/badge/node-22.12%2B-green)
 
-## Contents
-
-- [Overview](#overview)
-- [Key features](#key-features)
-- [Screenshots and demo](#screenshots-and-demo)
-- [System architecture](#system-architecture)
-- [Technology stack](#technology-stack)
-- [Project structure](#project-structure)
-- [Prerequisites](#prerequisites)
-- [Installation and setup](#installation-and-setup)
-- [Environment variables](#environment-variables)
-- [Running the application](#running-the-application)
-- [Application workflow](#application-workflow)
-- [API documentation](#api-documentation)
-- [Database design](#database-design)
-- [Testing](#testing)
-- [Deployment](#deployment)
-- [Troubleshooting](#troubleshooting)
-- [Security considerations](#security-considerations)
-- [Contributing](#contributing)
-- [License and acknowledgements](#license-and-acknowledgements)
-
 ## Overview
 
 Apcotex Complaint Intelligence connects customer communications, QC measurements, investigation evidence, and approval decisions in a versioned complaint record. It supports the Valia and Taloja plants and preserves original source files alongside parsed findings.
@@ -38,7 +16,7 @@ Quality Officers prepare investigations and RCA/CAPA drafts. Quality Managers re
 
 - Role-based access with database-backed sessions and revocation.
 - Complaint registration, revision history, optimistic concurrency, approval, return, reopening, and closure.
-- Email import with attachments, duplicate detection, and reviewed complaint associations.
+- Customer email library grouped by batch or complaint, with reply threads, preserved attachments, and duplicate detection.
 - Document parsing and deterministic QC comparisons, including automatic workbook parameter detection.
 - OpenAI RCA and CAPA drafting with source references, context coverage, and generation metadata.
 - Retrieval from eligible approved history using Qdrant; PostgreSQL vector storage for the small local demo.
@@ -49,7 +27,7 @@ Quality Officers prepare investigations and RCA/CAPA drafts. Quality Managers re
 
 No sanitized application screenshots are committed. The [original HTML mockup](Apcotex_RCA_CAPA_Interactive_Mockup_v9.html) is a design reference, not the deployed application. Use the [synthetic test guide](examples/synthetic-p8815/QUALITY-OFFICER-TEST-GUIDE.md) for sample investigation material.
 
-For an already initialized Windows demo, run `npm run dev:backend` and `npm run dev:frontend` in separate terminals. Open <http://127.0.0.1:5173/login>. See [Installation and setup](#installation-and-setup) for fresh native PostgreSQL setup. A fresh database has no default accounts or passwords.
+Follow [Installation and setup](#installation-and-setup) and [Running the application](#running-the-application), then open <http://127.0.0.1:5173/login>. A fresh database has no default accounts or passwords.
 
 ## System architecture
 
@@ -68,7 +46,7 @@ flowchart LR
     Migrate[Alembic migrations] --> DB
 ```
 
-Frontend and backend listen on `0.0.0.0`; browser requests reach the backend through Vite's `/api` proxy. The Windows launcher starts native PostgreSQL, migrations, API, and worker together. It uses PostgreSQL vector storage for the small demo. See [Architecture](docs/architecture.md) for module responsibilities.
+Frontend and backend listen on `0.0.0.0`; browser requests reach the backend through Vite's `/api` proxy. Uvicorn serves the API, Alembic manages the schema, and the Python worker handles background jobs. See [Architecture](docs/architecture.md) for module responsibilities.
 
 ## Technology stack
 
@@ -81,13 +59,15 @@ Frontend and backend listen on `0.0.0.0`; browser requests reach the backend thr
 | Files/reports | OpenPyXL, xlrd, pypdf, ReportLab, MIME email parsing                  |
 | Quality       | Vitest, Testing Library, ESLint, pytest, Ruff, Prettier               |
 
-Exact resolutions are in `package-lock.json` and `backend/uv.lock`. CI uses Node 24. The Windows launcher uses installed native PostgreSQL binaries.
+Frontend versions are locked in `frontend/package-lock.json`. Backend packages are pinned in `backend/requirements.txt`; `backend/uv.lock` is also available for uv users.
 
 ## Project structure
 
 ```text
 .
 |-- frontend/
+|   |-- package.json and package-lock.json
+|   |-- .env.example
 |   |-- src/app/             # Routing, workspace and session state
 |   |-- src/features/        # Investigation, approvals, reports and admin UI
 |   |-- src/services/        # API clients and test fixtures
@@ -96,9 +76,12 @@ Exact resolutions are in `package-lock.json` and `backend/uv.lock`. CI uses Node
 |   |-- app/core/            # Settings and logging
 |   |-- app/db/              # Shared SQLAlchemy sessions
 |   |-- app/modules/         # auth, cases and knowledge
-|   |-- scripts/             # Local launchers and data/test utilities
+|   |-- alembic.ini          # Migration configuration
+|   |-- migrations/          # Alembic revisions and schema notes
+|   |-- requirements.txt    # Pinned Python dependencies for pip
+|   |-- .env.example
+|   |-- scripts/             # Optional local launchers and utilities
 |   `-- tests/
-|-- database/migrations/    # Alembic schema history
 |-- infra/                  # Existing optional local database/vector infrastructure
 |-- docs/                   # Technical and workflow documentation
 |-- examples/               # Synthetic test material
@@ -109,82 +92,127 @@ Runtime data, generated outputs, populated environment files, and parked deploym
 
 ## Prerequisites
 
-- Node.js **22.12+**; CI uses Node 24.
-- Python **3.12+** and [uv](https://docs.astral.sh/uv/).
-- Windows PowerShell and native PostgreSQL binaries for the bundled launcher. Set `POSTGRES_BIN` when binaries are outside `C:/Program Files/PostgreSQL/*/bin`.
-- OpenAI API key and model access for embeddings, historical retrieval, and AI drafting. Core record management works without the key.
-
-Docker is not required for the native Windows setup below. Existing optional infrastructure instructions remain in [infra/README.md](infra/README.md).
+- Python **3.12+**, with `pip` and `venv`.
+- Node.js **22.12+** and npm. CI uses Node 24.
+- A running PostgreSQL server and a dedicated application database and role. The role needs permission to create and modify tables in its database schema.
+- An OpenAI API key and model access for AI drafting, embeddings, and historical retrieval. A Qdrant server is needed only if you select `VECTOR_STORE=qdrant`.
 
 ## Installation and setup
 
-Start in the repository root. Preserve existing configuration and data.
+### 1. Set up the Python backend
+
+From the repository root on Windows PowerShell:
 
 ```powershell
-npm ci
-if (!(Test-Path backend/.env)) { Copy-Item backend/.env.example backend/.env }
-if (!(Test-Path frontend/.env.local)) { Copy-Item frontend/.env.example frontend/.env.local }
-Set-Location backend
-$env:UV_PROJECT_ENVIRONMENT = '.venv-local'
-uv sync --locked
-Set-Location ..
-npm run setup:local
+cd backend
+python -m venv .venv
+.\.venv\Scripts\Activate.ps1
+python -m pip install -r requirements.txt
+if (!(Test-Path .env)) { Copy-Item .env.example .env }
 ```
 
-The setup creates a project-owned PostgreSQL cluster on loopback port 55433, applies migrations, and prompts for the first Admin. Enter a confirmed password of at least 12 characters. Create Manager and Officer accounts in Admin Settings. Existing initialized demo data is retained.
+On macOS or Linux, run `python3 -m venv .venv`, `source .venv/bin/activate`, `python -m pip install -r requirements.txt`, and `cp -n .env.example .env` from `backend/`.
 
-Set `OPENAI_API_KEY` privately in `backend/.env` when using AI features. Keep local environment files out of Git. The native launcher stores its database configuration under ignored `backend/var/local-demo/` and overrides the backend database destination at runtime. Original uploads remain under `backend/var`.
+Set `DATABASE_URL` in `backend/.env` to the running PostgreSQL instance using the existing `postgresql+psycopg://` format. Replace the example password and URL-encode special characters. The example uses `VECTOR_STORE=postgres`, so only PostgreSQL is required for the local vector store. Add your `OPENAI_API_KEY` privately if you need AI features. You can use [the existing optional infrastructure setup](infra/README.md) to run PostgreSQL or Qdrant.
 
-For an existing independently managed PostgreSQL/Qdrant installation, follow [infrastructure setup](infra/README.md) and [database migrations](database/README.md), then run API and worker separately as described below.
+If PostgreSQL is running and you still need a local application database, connect with `psql -U postgres -d postgres` (or use your PostgreSQL administrator account), then run:
+
+```sql
+CREATE ROLE apcotex LOGIN;
+\password apcotex
+CREATE DATABASE apcotex OWNER apcotex;
+```
+
+`\password` prompts for the password. Set the matching role, password, host, port, and database in `DATABASE_URL`. Skip database creation if an application database has already been provisioned.
+
+### 2. Upgrade the database and create the first Admin
+
+With the virtual environment active, run these commands from `backend/`:
+
+```sh
+python -m alembic upgrade head
+python -m alembic current
+```
+
+The current revision should show `0004_local_vectors (head)`. `backend/alembic.ini` and `backend/migrations/` are the configuration and schema history. Run the upgrade after pulling a release with new migrations, using the database selected by `DATABASE_URL`.
+
+If Python reports `No module named alembic`, use the backend virtual environment directly from `backend/`:
+
+```powershell
+.\.venv\Scripts\python.exe -m pip install -r requirements.txt
+.\.venv\Scripts\python.exe -m alembic upgrade head
+```
+
+If Alembic reports a database connection error, start PostgreSQL and check that the host and port in `backend/.env` match the running instance. If you use the optional Windows native demo, its launcher supplies the demo database connection separately from `backend/.env`.
+
+If this database has no Admin, run `python -m app.modules.auth.bootstrap` from `backend/` and follow the prompts. Create Manager and Officer accounts in Admin Settings after signing in.
+
+### 3. Install frontend dependencies
+
+From the repository root:
+
+```sh
+cd frontend
+npm ci
+```
+
+`npm ci` creates `frontend/node_modules/` using `frontend/package-lock.json`. Commit the manifest and lockfile. Git ignores `node_modules/` and the Python `.venv/` because each machine installs its own copies. The frontend defaults to `/api/v1`. If you need to set it explicitly, copy `frontend/.env.example` to `frontend/.env.local`.
 
 ## Environment variables
 
-| Setting                                    | Purpose                                     | Configuration                                                          |
-| ------------------------------------------ | ------------------------------------------- | ---------------------------------------------------------------------- |
-| `APP_ENV`                                  | Session cookie security                     | Native launcher uses `development`; Secure cookies outside development |
-| `DATABASE_URL`                             | SQLAlchemy PostgreSQL destination           | Native launcher injects its private local database URL                 |
-| `CORS_ORIGINS`                             | Allowed browser origins and mutation checks | JSON array; launcher adds detected server IPv4 origins on port 5173    |
-| `VITE_API_BASE_URL`                        | Public JSON API prefix                      | Keep `/api/v1` for the frontend proxy and file/report routes           |
-| `STORAGE_ROOT`                             | Immutable upload storage                    | Defaults to `backend/var`                                              |
-| `VECTOR_STORE`                             | Vector backend                              | Native demo uses `postgres`; normal integration supports `qdrant`      |
-| `QDRANT_URL` / `QDRANT_API_KEY`            | Optional Qdrant destination/authentication  | Configure only when using Qdrant                                       |
-| `OPENAI_API_KEY`                           | Backend-only provider credential            | Never place credentials in frontend environment variables              |
-| `OPENAI_MODEL`                             | Generation model                            | Existing default `gpt-6-luna`; verify account access                   |
-| `EMBEDDING_MODEL` / `EMBEDDING_DIMENSIONS` | Embedding configuration                     | Defaults: `text-embedding-3-small` / `1536`                            |
-| `SESSION_SECONDS`                          | Session lifetime                            | Default 28800 seconds                                                  |
+| Setting                                    | Purpose                                     | Configuration                                                        |
+| ------------------------------------------ | ------------------------------------------- | -------------------------------------------------------------------- |
+| `APP_ENV`                                  | Session cookie security                     | Use `development` for local HTTP; Secure cookies outside development |
+| `DATABASE_URL`                             | SQLAlchemy PostgreSQL destination           | Set in `backend/.env` or the process environment                     |
+| `CORS_ORIGINS`                             | Allowed browser origins and mutation checks | JSON array; include the exact browser origin for LAN use             |
+| `VITE_API_BASE_URL`                        | Public JSON API prefix                      | Keep `/api/v1` for the frontend proxy and file/report routes         |
+| `STORAGE_ROOT`                             | Immutable upload storage                    | Defaults to `backend/var`                                            |
+| `VECTOR_STORE`                             | Vector backend                              | Example uses `postgres`; set `qdrant` to use Qdrant                  |
+| `QDRANT_URL` / `QDRANT_API_KEY`            | Optional Qdrant destination/authentication  | Configure only when using Qdrant                                     |
+| `OPENAI_API_KEY`                           | Backend-only provider credential            | Never place credentials in frontend environment variables            |
+| `OPENAI_MODEL`                             | Generation model                            | Existing default `gpt-6-luna`; verify account access                 |
+| `EMBEDDING_MODEL` / `EMBEDDING_DIMENSIONS` | Embedding configuration                     | Defaults: `text-embedding-3-small` / `1536`                          |
+| `SESSION_SECONDS`                          | Session lifetime                            | Default 28800 seconds                                                |
 
 See [backend example](backend/.env.example) and [frontend example](frontend/.env.example). Process environment values override backend `.env`. Vite exposes only public `VITE_API_` settings; local demo passwords are excluded from browser code. Never use `0.0.0.0` as a database or proxy destination.
 
 ## Running the application
 
-For the initialized Windows setup, open two terminals at the repository root:
+Start PostgreSQL and complete [Installation and setup](#installation-and-setup) first. Open three PowerShell terminals at the repository root.
+
+### Terminal 1 ? Backend API
 
 ```powershell
-# Terminal 1: database, migrations, API and worker
-npm run dev:backend
+cd backend
+.\.venv\Scripts\python.exe -m alembic upgrade head
+.\.venv\Scripts\python.exe -m uvicorn app.main:app --host 0.0.0.0 --port 8000
 ```
+
+Run the Alembic upgrade on first setup and after pulling new migrations. Start Uvicorn once the upgrade succeeds.
+
+### Terminal 2 ? Background worker
 
 ```powershell
-# Terminal 2: frontend
-npm run dev:frontend
+cd backend
+.\.venv\Scripts\python.exe -m app.modules.knowledge.worker
 ```
 
-The frontend listens on **`0.0.0.0:5173`**, and the API listens on **`0.0.0.0:8000`**. Vite prints network URLs; the backend launcher also prints detected server IP addresses. Open `http://127.0.0.1:5173` locally or `http://YOUR_SERVER_IP:5173` from another computer. Allow inbound TCP **5173** through the host firewall. Normal frontend requests use the proxy, so only port 5173 needs to be reachable by testers.
+The worker handles file parsing and historical indexing.
 
-The backend launcher adds exact detected IPv4 origins for login and mutations without rewriting `.env`. It keeps database connections on loopback. Restart both commands after changing listener settings or the server IP.
-
-For an independently running database, start these in separate terminals from `backend`:
+### Terminal 3 ? Frontend
 
 ```powershell
-uv run uvicorn app.main:app --host 0.0.0.0 --port 8000
-uv run python -m app.modules.knowledge.worker
+cd frontend
+npm run dev
 ```
 
-For manual API startup, add the exact `http://YOUR_SERVER_IP:5173` browser origin to `CORS_ORIGINS` in `backend/.env` and restart the API. Use the same hostname consistently for cookies. `0.0.0.0` is a listening address, not the URL to open.
-
-`npm run build` creates `frontend/dist`. `npm run preview` is a static preview and does not provide Vite's development API proxy.
+Open `http://localhost:5173` on the host, or use the network URL Vite prints from another computer. For LAN login, add that exact origin, including port `5173`, to `CORS_ORIGINS` in `backend/.env` and restart Uvicorn. Allow inbound TCP `5173` for testers. Vite forwards `/api` requests to `127.0.0.1:8000` on the host.
 
 ## Application workflow
+
+In **Customer communications**, choose the plant and customer, enter the batch if known, and upload that batch's `.eml` files together. Imports from a complaint use its customer and plant. Older emails without a customer or a clear complaint link appear under **Unassigned customer** until you save their associations.
+
+Quality Officers submit cases from **Submission & history**. Admins and Quality Managers can access **Reports** and case PDFs.
 
 ```mermaid
 flowchart LR
@@ -223,30 +251,28 @@ See [API integration](docs/api-integration.md) for the endpoint catalog and erro
 
 PostgreSQL stores users, hashed sessions, complaint documents, version snapshots, file metadata, emails, generation runs, job leases, and runtime settings. Uploads live on persistent storage; Qdrant stores derived vectors. Alembic owns schema changes; application startup does not create tables.
 
-See [Database schema management](database/README.md) and the [RAG pipeline](docs/rag-pipeline.md) for schema and persistence details.
+See [Database schema management](backend/migrations/README.md) and the [RAG pipeline](docs/rag-pipeline.md) for schema and persistence details.
 
 ## Testing
 
-```powershell
+From `frontend/`:
+
+```sh
 npm run lint
 npm run format:check
 npm test
 npm run build
-Set-Location backend
-uv run ruff check . ../database/migrations
-uv run ruff format --check . ../database/migrations
-uv run pytest -q
 ```
 
-Backend tests default to isolated SQLite fixtures. Use `TEST_DATABASE_URL` only for a disposable database: fixtures delete users. Optional Qdrant integration skips if unavailable. For native PostgreSQL integration, run `uv run python tests/run_postgres.py` from `backend`; it creates a disposable cluster.
+From `backend/`, with the Python virtual environment active:
 
-Mocks test code behavior, not live model quality. [Verification records](docs/verification.md) describe earlier snapshots; record the results for each new release separately.
+```sh
+python -m ruff check .
+python -m ruff format --check .
+python -m pytest -q
+```
 
-## Deployment
-
-The current shared-server workflow uses the two commands in [Running the application](#running-the-application), with frontend port 5173 reachable from the tester network. Both listeners bind to `0.0.0.0`, and the browser uses the actual server IP.
-
-Container deployment work is retained locally and excluded from Git for now. This repository change does not provision a remote environment or an HTTPS endpoint. For hosting beyond a controlled LAN trial, plan HTTPS, access restrictions, process supervision, backups, and monitoring with the environment owner.
+Backend tests use isolated SQLite fixtures by default. Optional Qdrant integration skips if the service is unavailable. On Windows, `python tests/run_postgres.py` exercises a disposable PostgreSQL cluster. Use `TEST_DATABASE_URL` only for a disposable database because fixtures replace test users.
 
 ## Troubleshooting
 
@@ -268,10 +294,6 @@ Container deployment work is retained locally and excluded from Git for now. Thi
 - OpenAI processing sends selected evidence/context externally. Approve data handling before using customer documents.
 - Patch and scan release dependencies/images; maintain encrypted, tested backups and monitor jobs, login failures, storage, and health.
 - SSO, MFA, self-service password recovery, distributed rate limiting, and automated disaster recovery are not implemented.
-
-## Contributing
-
-Keep changes focused, use synthetic data, include meaningful tests and documentation, and run quality checks before review. Describe behavior/configuration changes and verification in the pull request. Never commit secrets or private customer artifacts; review migrations on a disposable database before deployment.
 
 ## License and acknowledgements
 

@@ -21,6 +21,7 @@ import { ApprovalPanel } from '../approvals/ApprovalPanel';
 import { OutlookReportDraft } from '../approvals/OutlookReportDraft';
 import { SubmitForApproval } from '../approvals/SubmitForApproval';
 import { CaseReport } from '../reports/CaseReport';
+import { useAuth } from '../auth/AuthProvider';
 import { NumericComparisonPanel } from './NumericComparisonPanel';
 import { dateLabel } from '../../lib/format';
 import type { HistoricalPlantScope } from '../../services/workspaceApi';
@@ -36,6 +37,8 @@ const tabs = [
 export function InvestigationPage({ reviewOnly = false }: { reviewOnly?: boolean }) {
   const { id } = useParams();
   const { data, role, saveComplaint, notify } = useWorkspace();
+  const { can } = useAuth();
+  const canViewReport = can('reports');
   const [tab, setTab] = useState(reviewOnly ? 4 : 0);
   const [draft, setDraft] = useState<Complaint | null>(null);
   const [saving, setSaving] = useState(false);
@@ -123,10 +126,10 @@ export function InvestigationPage({ reviewOnly = false }: { reviewOnly?: boolean
     await saveComplaint({ ...saved, evidence: [] }, undefined, { optimistic: false });
     setDraft((current) => (current?.id === saved.id ? { ...current, evidence: [] } : current));
   }
-  async function saveSection(openReport = false) {
+  async function saveSection(openSubmission = false) {
     if (saving || processing) return;
     if (!draft) {
-      if (openReport) setTab(6);
+      if (openSubmission) setTab(6);
       return;
     }
     const snapshot = draft;
@@ -135,7 +138,7 @@ export function InvestigationPage({ reviewOnly = false }: { reviewOnly?: boolean
     try {
       await saveComplaint(snapshot, undefined, { optimistic: false });
       setDraft((current) => (current === snapshot ? null : current));
-      if (openReport) setTab(6);
+      if (openSubmission) setTab(6);
     } catch (error) {
       setSaveError((error as Error).message);
     } finally {
@@ -144,7 +147,7 @@ export function InvestigationPage({ reviewOnly = false }: { reviewOnly?: boolean
   }
   const effectivenessEditable = !reviewOnly && canEditEffectiveness(role, c);
   const sectionEditable = tab === 5 ? effectivenessEditable : !reviewOnly && editable;
-  const reportReady = tab === 3 && sectionEditable && submissionErrors(c).length === 0;
+  const submissionReady = tab === 3 && sectionEditable && submissionErrors(c).length === 0;
   const outlookDraft = reviewOnly && isApproved(c) && <OutlookReportDraft c={c} key={c.id} />;
   return (
     <>
@@ -199,7 +202,7 @@ export function InvestigationPage({ reviewOnly = false }: { reviewOnly?: boolean
                 onClick={() => setTab(tabs.indexOf(label))}
                 aria-current={tab === tabs.indexOf(label) ? 'page' : undefined}
               >
-                {label}
+                {label === 'Report & history' && !canViewReport ? 'Submission & history' : label}
                 {label === 'Evidence' && <span>{c.evidence.length}</span>}
               </button>
             ))}
@@ -249,7 +252,7 @@ export function InvestigationPage({ reviewOnly = false }: { reviewOnly?: boolean
         {tab === 4 && (
           <>
             <ApprovalPanel c={c} update={update} />
-            <CaseReport c={c} actions={outlookDraft} />
+            {canViewReport && <CaseReport c={c} actions={outlookDraft} />}
           </>
         )}
         {tab === 5 && (
@@ -268,7 +271,7 @@ export function InvestigationPage({ reviewOnly = false }: { reviewOnly?: boolean
               {dirty
                 ? 'Unsaved changes'
                 : tab === 3
-                  ? reportReady
+                  ? submissionReady
                     ? 'Ready for manager submission'
                     : 'CAPA draft saved'
                   : 'Section saved'}
@@ -299,13 +302,13 @@ export function InvestigationPage({ reviewOnly = false }: { reviewOnly?: boolean
                 ? 'Saving…'
                 : `Save ${['summary', 'evidence', 'RCA', 'CAPA', '', 'effectiveness'][tab]}`}
             </button>
-            {reportReady && (
+            {submissionReady && (
               <button
                 className="button"
                 disabled={saving || processing}
                 onClick={() => void saveSection(true)}
               >
-                {dirty ? 'Save CAPA and open report' : 'Open report'}
+                {dirty ? 'Save CAPA and open submission' : 'Open submission'}
               </button>
             )}
           </div>
@@ -315,7 +318,7 @@ export function InvestigationPage({ reviewOnly = false }: { reviewOnly?: boolean
         <>
           {!reviewOnly && role === 'Quality Officer' && (
             <Panel title="QC Manager approval" className="no-print">
-              <SubmitForApproval c={c} fromReport />
+              <SubmitForApproval c={c} showSubmissionDetails />
               {c.status === 'Awaiting approval' && (
                 <p role="status">
                   Complaint and RCA/CAPA report sent to the QC Manager for approval.
@@ -323,7 +326,7 @@ export function InvestigationPage({ reviewOnly = false }: { reviewOnly?: boolean
               )}
             </Panel>
           )}
-          <CaseReport c={c} actions={outlookDraft} />
+          {canViewReport && <CaseReport c={c} actions={outlookDraft} />}
           <Panel title="Review and activity history" className="no-print">
             {c.activity.map((a, i) => (
               <div className="activity-item" key={`${a.at}-${i}`}>

@@ -47,7 +47,7 @@ try:
         check=True,
     )
     subprocess.run(
-        [sys.executable, "-m", "alembic", "-c", "../database/alembic.ini", "upgrade", "head"],
+        [sys.executable, "-m", "alembic", "upgrade", "head"],
         cwd=root / "backend",
         env=env,
         check=True,

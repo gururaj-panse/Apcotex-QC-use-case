@@ -40,7 +40,7 @@ def server_environment(config, addresses):
 def main():
     config = load_config()
     if not config.get("ready"):
-        raise RuntimeError("Local setup is incomplete; run npm run setup:local.")
+        raise RuntimeError("Local setup is incomplete; run .\\run-local.ps1 -Setup from backend.")
     with socket.socket() as connection:
         if connection.connect_ex(("127.0.0.1", 8000)) == 0:
             raise RuntimeError("Port 8000 is occupied. Stop the previous backend first.")

@@ -59,17 +59,22 @@ def test_persistent_workflow_and_missing_key(auth_client, monkeypatch, tmp_path)
     imported = client.post(
         "/api/v1/communications/import?plant=Valia",
         files=[("files", ("test.eml", eml, "message/rfc822"))],
+        data={"customer": " Synthetic customer ", "batch": " LOT-001 "},
     )
     assert imported.status_code == 200
     msg = imported.json()[0]["message"]
     assert imported.json()[0]["status"] == "imported"
-    assert (
-        client.post(
-            "/api/v1/communications/import?plant=Valia",
-            files=[("files", ("test.eml", eml, "message/rfc822"))],
-        ).json()[0]["status"]
-        == "duplicate"
+    assert msg["customer"] == "Synthetic customer"
+    assert msg["batch"] == "LOT-001"
+    assert msg["reviewed"] is False
+    duplicate = client.post(
+        "/api/v1/communications/import?plant=Valia",
+        files=[("files", ("test.eml", eml, "message/rfc822"))],
+        data={"customer": "Another customer", "batch": "LOT-002"},
     )
+    assert duplicate.status_code == 200
+    assert duplicate.json()[0]["status"] == "duplicate"
+    assert duplicate.json()[0]["message"] == msg
     case.update(
         {
             "evidence": [

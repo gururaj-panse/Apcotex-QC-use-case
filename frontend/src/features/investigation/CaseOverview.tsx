@@ -6,6 +6,7 @@ import { downloadFile } from '../../services/files';
 import { Link } from 'react-router-dom';
 import { CommunicationTimeline } from './CommunicationTimeline';
 import { ComplaintDetailsEditor } from './ComplaintDetailsEditor';
+import { associationKey } from '../communications/customerConversations';
 
 export function CaseOverview({
   c,
@@ -17,8 +18,17 @@ export function CaseOverview({
   editable: boolean;
 }) {
   const { data, notify } = useWorkspace();
+  const customer = associationKey(c.customer);
+  const batch = associationKey(c.batch);
   const available = data.emails.filter(
-    (e) => (editable && e.reviewed && e.plant === c.site) || c.emailIds.includes(e.id),
+    (e) =>
+      c.emailIds.includes(e.id) ||
+      (editable &&
+        e.reviewed &&
+        e.plant === c.site &&
+        Boolean(customer) &&
+        associationKey(e.customer) === customer &&
+        (!batch || !associationKey(e.batch) || associationKey(e.batch) === batch)),
   );
   return (
     <>
@@ -105,14 +115,15 @@ export function CaseOverview({
                   <strong>{email.subject}</strong>
                   <span className="cell-sub">
                     {email.customer || email.from} · {dateLabel(email.date)}
+                    {email.batch && ` · Batch ${email.batch}`}
                   </span>
                 </span>
               </label>
             ))
         ) : (
           <p className="muted">
-            No reviewed emails are available for this plant. Import and review them in Customer
-            Communications.
+            No reviewed emails match this customer, plant, and batch. Import or assign them in
+            Customer Communications.
           </p>
         )}
         <CommunicationTimeline emails={available.filter((e) => c.emailIds.includes(e.id))} />

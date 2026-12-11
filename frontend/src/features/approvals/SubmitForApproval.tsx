@@ -6,10 +6,10 @@ import { canEdit, submissionErrors } from '../../domain/workflow';
 
 export function SubmitForApproval({
   c,
-  fromReport = false,
+  showSubmissionDetails = false,
 }: {
   c: Complaint;
-  fromReport?: boolean;
+  showSubmissionDetails?: boolean;
 }) {
   const { role, saveComplaint, notify } = useWorkspace();
   const [sending, setSending] = useState(false);
@@ -41,14 +41,14 @@ export function SubmitForApproval({
         onClick={() => void submit()}
       >
         <Send size={17} />
-        {fromReport
+        {showSubmissionDetails
           ? 'Send to QC Manager'
           : sending
             ? 'Sending…'
             : 'Submit RCA & CAPA for approval'}
       </button>
-      {fromReport && sending && <p role="status">Sending to QC Manager…</p>}
-      {fromReport && missing.length > 0 && (
+      {showSubmissionDetails && sending && <p role="status">Sending to QC Manager…</p>}
+      {showSubmissionDetails && missing.length > 0 && (
         <ul className="validation-list">
           {missing.map((item) => (
             <li key={item}>{item}</li>

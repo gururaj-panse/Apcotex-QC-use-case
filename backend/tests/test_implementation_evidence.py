@@ -7,6 +7,7 @@ from test_auth import auth_client as shared_auth_client
 
 from app.core.config import settings
 from app.modules.cases.models import Complaint
+from app.modules.cases.report_pdf import pdf_report
 from app.modules.cases.schemas import CaseData
 from app.modules.cases.workflow import closure_errors
 
@@ -42,10 +43,8 @@ def test_action_files_persist_before_and_after_approval(auth_client, monkeypatch
     data = saved.json()
     assert data["actions"][0]["implementationFiles"] == [uploaded.json()]
     assert client.get(f"/api/v1/files/{file_id}").content == content
-    report = client.get(route + "/report.pdf")
-    assert report.status_code == 200
     report_text = "\n".join(
-        page.extract_text() for page in PdfReader(io.BytesIO(report.content)).pages
+        page.extract_text() for page in PdfReader(io.BytesIO(pdf_report(data))).pages
     )
     assert "inspection.pdf" in report_text
     assert file_id in report_text
@@ -157,9 +156,7 @@ def test_supply_files_persist_and_are_validated_and_reported(auth_client, monkey
         data = saved.json()
         assert data["supplies"][0]["evidenceFiles"] == [uploaded.json()]
     assert client.get(f"/api/v1/files/{file_id}").content == b"Synthetic supply results"
-    pdf = client.get(route + "/report.pdf")
-    assert pdf.status_code == 200
-    text = "\n".join(page.extract_text() for page in PdfReader(io.BytesIO(pdf.content)).pages)
+    text = "\n".join(page.extract_text() for page in PdfReader(io.BytesIO(pdf_report(data))).pages)
     assert "supply-test.pdf" in text and "DISPATCH-001" in text
     data["supplies"][1]["evidenceFiles"] = [{"id": str(uuid4()), "name": "missing.pdf", "size": 1}]
     assert (

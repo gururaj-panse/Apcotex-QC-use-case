@@ -56,7 +56,7 @@ def source_ref(source):
     return {"id": source.id, "name": source.name, "size": source.size}
 
 
-def save_email(db, name, data, plant, actor, original_source=None):
+def save_email(db, name, data, plant, actor, original_source=None, *, customer="", batch=""):
     digest = hashlib.sha256(data).hexdigest()
     parsed, attachments = parse_eml(data)
     if db.get_bind().dialect.name == "postgresql":
@@ -79,6 +79,8 @@ def save_email(db, name, data, plant, actor, original_source=None):
             "id": original.id,
             "plant": plant,
             "hash": digest,
+            "customer": customer,
+            "batch": batch,
             "original": source_ref(original),
             "attachments": [],
         }

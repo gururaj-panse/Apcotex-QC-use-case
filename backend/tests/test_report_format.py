@@ -91,14 +91,16 @@ def test_signatures_require_current_revision_approval_and_use_local_dates():
     assert form_date("2026-12-03") == "03/12/2026"
 
 
-def test_report_route_keeps_all_role_access_and_requires_authentication(auth_client):
+def test_report_route_allows_admin_and_manager_and_denies_officer(auth_client):
     client, _ = auth_client
     credentials = {"username": "role2", "password": "Test-only-password-42"}
     assert client.post("/api/v1/auth/login", json=credentials).status_code == 200
     created = client.post("/api/v1/complaints", json=case())
     assert created.status_code == 201
     route = "/api/v1/complaints/REPORT-TEST/report.pdf"
-    for i in range(3):
+    assert client.get(route).status_code == 403
+    assert client.get(route + "?include_annex=true").status_code == 403
+    for i in range(2):
         client.post("/api/v1/auth/login", json={**credentials, "username": f"role{i}"})
         response = client.get(route)
         assert response.status_code == 200 and response.content.startswith(b"%PDF")

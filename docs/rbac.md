@@ -40,8 +40,10 @@ initial/reset passwords via an approved secure channel.
 
 All application routes require a valid authenticated session. ProtectedRoute prevents
 direct URL access independently of navigation. Reports and Analytics are separate
-routes: Admin has Reports only. Managers access review details at /approvals/:id;
-officers use /complaints/:id. Customer-email composition was removed for every role.
+routes. Admins and Quality Managers can open Reports and download case PDFs.
+Quality Officers can use Analytics, submit investigations for approval, and view case history.
+Managers access review details at `/approvals/:id`; officers use `/complaints/:id`.
+Customer-email composition was removed for every role.
 The browser refreshes identity on focus and every 60 seconds; API 401 responses clear
 the cached identity immediately. An unavailable auth service blocks protected routes.
 

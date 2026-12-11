@@ -4,15 +4,17 @@ Set-Location $PSScriptRoot
 $env:PYTHONPATH = @($PSScriptRoot, $env:PYTHONPATH) -join [IO.Path]::PathSeparator
 
 # Prefer the project interpreter; use the existing supported fallback on this PC.
-$python = Join-Path $PSScriptRoot '.venv-local/Scripts/python.exe'
 $pythonArgs = @()
 $probe = 'import fastapi, sqlalchemy, psycopg, uvicorn, alembic'
 $ready = $false
-if (Test-Path -LiteralPath $python) {
+foreach ($environment in '.venv', '.venv-local') {
+    $python = Join-Path $PSScriptRoot "$environment/Scripts/python.exe"
+    if (!(Test-Path -LiteralPath $python)) { continue }
     try {
         & $python -c $probe 2>$null
         $ready = ($LASTEXITCODE -eq 0)
     } catch { $ready = $false }
+    if ($ready) { break }
 }
 if (!$ready) {
     $python = (Get-Command python -ErrorAction Stop).Source

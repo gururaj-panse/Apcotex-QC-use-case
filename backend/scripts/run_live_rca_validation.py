@@ -69,7 +69,7 @@ def main():
             stderr=subprocess.DEVNULL,
         )
         subprocess.run(
-            [sys.executable, "-m", "alembic", "-c", "../database/alembic.ini", "upgrade", "head"],
+            [sys.executable, "-m", "alembic", "upgrade", "head"],
             cwd=ROOT / "backend",
             env=env,
             check=True,

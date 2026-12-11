@@ -1,6 +1,6 @@
 from pathlib import Path
 
-from fastapi import APIRouter, Depends, File, HTTPException, UploadFile
+from fastapi import APIRouter, Depends, File, Form, HTTPException, UploadFile
 from fastapi.responses import FileResponse
 from sqlalchemy.orm import Session
 
@@ -87,6 +87,8 @@ async def upload_emails(
     files: list[UploadFile] = File(...),
     db: Session = Depends(get_session),
     user: User = Depends(require("communications")),
+    customer: str = Form(default="", max_length=500),
+    batch: str = Form(default="", max_length=500),
 ):
     if len(files) > 30:
         raise HTTPException(422, "Import at most 30 messages per batch")
@@ -97,7 +99,13 @@ async def upload_emails(
             continue
         try:
             message, status = save_email(
-                db, file.filename, await limited(file), plant, user.username
+                db,
+                file.filename,
+                await limited(file),
+                plant,
+                user.username,
+                customer=customer.strip(),
+                batch=batch.strip(),
             )
             db.commit()
             result.append({"name": file.filename, "status": status, "message": message.data})

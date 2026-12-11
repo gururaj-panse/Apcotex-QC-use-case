@@ -478,7 +478,7 @@ def scenario():
         (OUT / "closed-case.json").write_text(
             json.dumps(case, indent=2, ensure_ascii=False), encoding="utf-8"
         )
-        pdf = officer.get(base + "/report.pdf")
+        pdf = manager.get(base + "/report.pdf")
         check("report_exported", pdf.status_code == 200 and pdf.content.startswith(b"%PDF"))
         (OUT / "SYNTHETIC-live-RCA-CAPA-report.pdf").write_bytes(pdf.content)
         with session_factory()() as db:

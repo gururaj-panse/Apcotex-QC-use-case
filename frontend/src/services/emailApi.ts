@@ -1,8 +1,14 @@
 import type { EmailMessage } from '../domain/types';
-export async function importEmailFiles(files: File[], plant: string) {
+export async function importEmailFiles(
+  files: File[],
+  plant: string,
+  { customer, batch }: { customer: string; batch: string },
+) {
   if (!['Valia', 'Taloja'].includes(plant))
     throw new Error('Choose a plant before importing emails.');
   const form = new FormData();
+  form.set('customer', customer);
+  form.set('batch', batch);
   files.forEach((f) => form.append('files', f));
   const response = await fetch(`/api/v1/communications/import?plant=${encodeURIComponent(plant)}`, {
     method: 'POST',

@@ -113,7 +113,7 @@ def main():
     if CONFIG.exists():
         config = load_config()
         if config.get("ready"):
-            print("Local demo is already configured. Start it with npm run dev:backend.")
+            print("Local demo is already configured. Run .\\run-local.ps1 from backend.")
             return
     else:
         if DATA.exists():
@@ -176,7 +176,7 @@ def main():
             )
         config["ready"] = True
         save_config(config)
-        print("Docker-free demo ready. Start npm run dev:backend and npm run dev:frontend.")
+        print("Demo ready. Run .\\run-local.ps1 from backend and npm run dev from frontend.")
     finally:
         if started_database:
             stop_database()

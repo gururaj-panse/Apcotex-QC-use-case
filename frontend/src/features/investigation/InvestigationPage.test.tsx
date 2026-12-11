@@ -22,7 +22,7 @@ vi.mock('../auth/AuthProvider', () => ({
       can: (permission: string) =>
         role === 'Quality Officer'
           ? permission === 'investigations'
-          : ['approve', 'approvals'].includes(permission),
+          : ['approve', 'approvals', 'reports'].includes(permission),
     };
   },
 }));
@@ -209,7 +209,9 @@ it('completes CAPA, enables report submission, and shows the PDF in manager revi
     ],
   };
   const officer = render(<Harness initial={initial} />);
-  fireEvent.click(screen.getByRole('button', { name: 'Report & history' }));
+  expect(screen.queryByRole('button', { name: 'Report & history' })).not.toBeInTheDocument();
+  fireEvent.click(screen.getByRole('button', { name: 'Submission & history' }));
+  expect(screen.queryByTitle('RCA/CAPA report preview')).not.toBeInTheDocument();
   expect(screen.getByRole('button', { name: 'Send to QC Manager' })).toBeDisabled();
   expect(
     screen.getByText('CAPA Action 1 needs a current linked cause, target date.'),
@@ -218,7 +220,7 @@ it('completes CAPA, enables report submission, and shows the PDF in manager revi
   expect(screen.getByRole('option', { name: /eliminated/ })).toBeDisabled();
   fireEvent.change(screen.getByLabelText('Linked cause'), { target: { value: 'cause-1' } });
   fireEvent.change(screen.getByLabelText('Target date'), { target: { value: '2026-12-20' } });
-  fireEvent.click(screen.getByRole('button', { name: 'Save CAPA and open report' }));
+  fireEvent.click(screen.getByRole('button', { name: 'Save CAPA and open submission' }));
   expect(await screen.findByRole('button', { name: 'Send to QC Manager' })).toBeEnabled();
   fireEvent.click(screen.getByRole('button', { name: 'Send to QC Manager' }));
   expect(await screen.findByText(/sent to the QC Manager for approval/)).toBeVisible();

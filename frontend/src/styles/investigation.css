@@ -253,6 +253,18 @@
 .conversation-list {
   margin-top: 22px;
 }
+.customer-conversation-sections {
+  border-top: 1px solid var(--border);
+  padding: 0 16px;
+}
+.customer-conversation-sections > section {
+  padding-top: 14px;
+}
+.customer-conversation-sections > section > h3 {
+  font-size: 0.9rem;
+  margin: 0;
+  overflow-wrap: anywhere;
+}
 .conversation {
   border: 1px solid var(--border);
   border-radius: 9px;

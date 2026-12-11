@@ -105,7 +105,5 @@ def test_saved_selection_controls_pdf_and_can_be_reversed(auth_client):
         assert response.status_code == 200
         data = response.json()
         assert data["actions"][1] == {**original, "included": included}
-        pdf = client.get(route + "/report.pdf")
-        assert pdf.status_code == 200
-        text = "\n".join(p.extract_text() for p in PdfReader(io.BytesIO(pdf.content)).pages)
+        text = "\n".join(p.extract_text() for p in PdfReader(io.BytesIO(pdf_report(data))).pages)
         assert ("EXCLUDED RETAINED ACTION" in text) == included

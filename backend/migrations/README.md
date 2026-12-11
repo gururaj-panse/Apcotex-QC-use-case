@@ -3,15 +3,17 @@
 Alembic owns PostgreSQL schema history. Revision 0001_auth creates users/sessions;
 0002_case_pipeline adds complaints, complaint_versions, source_files, email_messages,
 generation_runs, pipeline_jobs and runtime_settings. Revision 0003_email_uniqueness
-adds the per-plant exact-message uniqueness constraint. The migration uses static schema
-operations, not imports of evolving application model definitions.
+adds per-plant message uniqueness, and 0004_local_vectors adds the PostgreSQL vector
+store. The migration files use static schema operations. The revision IDs and their
+history were preserved when Alembic moved under `backend/`.
 
-From backend, after installing dependencies and configuring DATABASE_URL:
+From `backend/`, after installing `requirements.txt` in the virtual environment and
+setting `DATABASE_URL` in `backend/.env`:
 
 ```sh
-uv run alembic -c ../database/alembic.ini current
-uv run alembic -c ../database/alembic.ini upgrade head
-uv run alembic -c ../database/alembic.ini check
+python -m alembic upgrade head
+python -m alembic current
+python -m alembic check
 ```
 
 For future changes, add model imports to migrations/env.py, generate a revision,

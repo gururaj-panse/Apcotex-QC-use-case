@@ -25,7 +25,6 @@ beforeEach(() => {
           'complaints',
           'communications',
           'investigations',
-          'reports',
           'analytics',
           'chat',
         ]);
@@ -79,7 +78,7 @@ for (const [role, permissions, allowed, denied] of [
   ],
   [
     'Quality Officer',
-    ['overview', 'complaints', 'communications', 'investigations', 'reports', 'analytics', 'chat'],
+    ['overview', 'complaints', 'communications', 'investigations', 'analytics', 'chat'],
     'Customer communications',
     'Approvals',
   ],
@@ -96,6 +95,9 @@ for (const [role, permissions, allowed, denied] of [
       screen.queryByRole('link', { name: denied === 'Approvals' ? 'Approvals 1' : denied }),
     ).not.toBeInTheDocument();
     const jobsLink = screen.queryByRole('link', { name: 'Ingestion & indexing jobs' });
+    const reportsLink = screen.queryByRole('link', { name: 'Reports' });
+    if (role === 'Quality Officer') expect(reportsLink).toBeNull();
+    else expect(reportsLink).toBeVisible();
     if (role === 'Admin') {
       fireEvent.click(screen.getByRole('link', { name: 'Admin settings' }));
       await screen.findByRole('heading', { name: 'Admin settings' });

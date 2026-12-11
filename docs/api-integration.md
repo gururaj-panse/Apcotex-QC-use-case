@@ -12,7 +12,7 @@ mutations require a permitted Origin and X-Requested-With: Apcotex.
 | PUT /files/{uuid}?plant=Valia           | Officer Investigations; multipart file, persistent original and parse job                                  |
 | GET /files/{id}                         | Officer or Manager evidence/source download; Admin denied                                                  |
 | GET /sources/{id}                       | Officer or Manager parsed tables/text, locators and warnings                                               |
-| POST /communications/import?plant=Valia | Officer Communications; repeated multipart files fields                                                    |
+| POST /communications/import?plant=Valia | Officer Communications; repeated multipart `files`, optional `customer` and `batch` for the import          |
 | PUT /communications/{id}                | Officer Communications; association/review metadata only                                                   |
 | POST /complaints/{id}/retrieve          | Officer Investigations; mandatory plant plus optional filters                                              |
 | POST /complaints/{id}/generate/rca      | Officer Investigations; real retrieval/OpenAI integration                                                  |
@@ -20,7 +20,7 @@ mutations require a permitted Origin and X-Requested-With: Apcotex.
 | POST /complaints/{id}/compare           | Officer Investigations; attached same-plant Decimal calculations                                           |
 | POST /complaints/{id}/compare/automatic | Officer Investigations; detect all parameters, expected_version, two source IDs, optional batch selections |
 | GET /complaints/{id}/compare/workbooks | Officer Investigations, comparisons and parsing status for attached complaint workbooks |
-| GET /complaints/{id}/report.pdf         | Reports permission for all three roles                                                                     |
+| GET /complaints/{id}/report.pdf         | Admin or Quality Manager                                                                                  |
 | PUT /settings                           | Admin Settings; generation model override, never API keys                                                  |
 | GET /jobs                               | Overview; safe job state/results                                                                           |
 | POST /jobs/{id}/retry                   | Admin Settings; failed/blocked jobs only                                                                   |

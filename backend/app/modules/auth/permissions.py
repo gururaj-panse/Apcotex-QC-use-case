@@ -15,7 +15,6 @@ PERMISSIONS = {
         "complaints",
         "communications",
         "investigations",
-        "reports",
         "analytics",
         "chat",
     },

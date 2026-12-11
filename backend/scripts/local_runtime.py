@@ -54,9 +54,7 @@ def pg(command, *args, env=None):
 
 def load_config():
     if not CONFIG.is_file():
-        raise RuntimeError(
-            "Run npm run setup:local first (see README for importing existing data)."
-        )
+        raise RuntimeError("Run .\\run-local.ps1 -Setup from backend first (see README).")
     return json.loads(CONFIG.read_text(encoding="utf-8"))
 
 
@@ -108,7 +106,7 @@ def python_command(*args):
 
 def migrate(env):
     subprocess.run(
-        python_command("-m", "alembic", "-c", "../database/alembic.ini", "upgrade", "head"),
+        python_command("-m", "alembic", "upgrade", "head"),
         cwd=BACKEND,
         env=env,
         check=True,
