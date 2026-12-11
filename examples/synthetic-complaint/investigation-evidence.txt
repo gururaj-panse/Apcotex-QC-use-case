@@ -1,0 +1,21 @@
+SYNTHETIC TEST ONLY - fictional records, not Apcotex technical specifications.
+Customer: Demo Coatings - TEST ONLY
+Product: DEMO LATEX A (fictional). Plant: Taloja. Batch: DEMO-T-001.
+
+QC: All six viscosity readings in the supplied CSVs use the same fictional test method,
+instrument and temperature (25 deg C). Readings are in mPa.s. The three complaint-batch
+readings are 700, 720, 740; the three reference-batch readings are 480, 500, 520.
+The demo acceptance range is 450-550 mPa.s. This is not an official product limit.
+
+Production: The fictional DCS record reports a 44 deg C hold from 09:10 to 09:40 on
+2026-11-27. The fictional demonstration SOP gives a maximum hold temperature of 35 deg C.
+Instrument calibration and alarm-function records have not been supplied.
+
+Release controls: A release measurement of 510 mPa.s was recorded at 08:30, before
+the reported hold. No post-hold release-test record was supplied. Absence of the record
+does not establish whether a later test was performed.
+
+Gaps: No controlled experiment links the temperature excursion to thickening.
+Customer storage and transport records are missing. A mechanism has not been established.
+No actual corrective action, satisfactory supply or customer acceptance is documented.
+Reported source observations are synthetic test facts only. Root causes remain hypotheses.

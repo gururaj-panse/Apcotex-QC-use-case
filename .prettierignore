@@ -1,0 +1,9 @@
+node_modules
+dist
+coverage
+.venv
+package-lock.json
+uv.lock
+*.html
+*.png
+*.jpg

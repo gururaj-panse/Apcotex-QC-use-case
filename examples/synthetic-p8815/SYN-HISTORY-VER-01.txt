@@ -1,0 +1,5 @@
+SYNTHETIC TEST ONLY. Separate historical control record SYN-HIST-VER-01, 2026-11-20.
+Fictional customer SYN Historical Paper Trial, batch SYN-HIST-261118, application failure.
+Witnessed matched bench trials at 6 dry binder parts gave bond 212/218/215 N/m; at specified 12 dry parts gave 336/341/339 N/m, fictional criterion >=300 N/m.
+Recipe audit documented copied wet/dry basis mismatch and absent independent review.
+A separate synthetic officer reviewed these observations. This is not the new complaint and cannot prove a new case. Manager approval is performed through the application only inside the isolated live test database. No actual Apcotex history is validated.

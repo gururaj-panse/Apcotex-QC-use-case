@@ -1,0 +1,28 @@
+SYNTHETIC — TEST ONLY. SYN-VER-01, jointly reviewed 2026-12-02.
+All records/results below are invented for testing, not actual customer or Apcotex evidence.
+Purpose: discriminate batch-related performance from the applied coating recipe.
+Sample custody: sealed dispatch retain A, customer return A, and reference retain B have
+documented synthetic labels/receipt signatures; no dilution or contamination observed.
+Dispatch/return QC and transport: see paired QC files; seals intact; 22–29 deg C transport;
+closed storage, same sampling method, same 25 deg C conditioning and calibrated instruments.
+SYN-APP-12 is a FICTIONAL approved trial recipe: 12 dry binder parts per 100 dry pigment.
+Recipe export SYN-RECIPE-01 shows actual trial used 6 dry binder parts per 100 dry pigment.
+Change log: a copied legacy recipe stored 12 WET binder parts at about 50% solids, yielding
+6 DRY parts. SYN-APP-12 requires 12 DRY parts (about 24 WET at 50% solids).
+Customer recipe record has no independent dry/wet basis review field or reviewer signature.
+Controlled crossover: same pigment lot, paper substrate, coat weight 12 g/m2, drying 110 deg C
+for 90 seconds, conditioning 23 deg C/50% RH; order alternated; three fresh replicates/cell.
+Batch A at 6 dry parts: bond 208, 211, 214 N/m; coating dusting observed in all 3.
+Batch B at 6 dry parts: bond 216, 220, 224 N/m; coating dusting observed in all 3.
+Batch A at 12 dry parts: bond 338, 342, 340 N/m; no dusting in all 3.
+Batch B at 12 dry parts: bond 348, 352, 350 N/m; no dusting in all 3.
+Fictional acceptance criterion SYN-APP-12: each replicate >=300 N/m and no visible dusting.
+Calibrated synthetic bond tester SYN-BT-01: daily reference check passed at 301 N/m against
+fictional 300 +/-5 N/m reference; operator SYN Technical Service witnessed all runs.
+No other factor intentionally varied; inference limited to these bench trials, not every
+customer production condition. A full production repeat and three supplies remain outstanding.
+Batch release QC covers latex properties, not the customer's recipe setup or application trial.
+No evidence of a manufacturing temperature excursion, off-spec release or faulty instrument.
+This record contains observations, not a pre-approved root-cause conclusion.
+
+SYNTHETIC proposed action owners/dates supplied for planning: Customer Process Engineer correct recipe by 2026-12-04; Apcotex Technical Service repeat application trial by 2026-12-05; Quality Manager introduce recipe verification/change-control by 2026-12-07. Effectiveness: three subsequent supplies, recipe independently checked at 12 dry binder parts per 100 dry pigment, three replicate bond results each >=300 N/m; record customer feedback. These are fictional test criteria, not Apcotex specifications.

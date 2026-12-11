@@ -1,0 +1,16 @@
+:root {
+  font-family: 'Segoe UI', Arial, sans-serif;
+  color: #17324f;
+  background: #f5f8fb;
+  font-synthesis: none;
+  text-rendering: optimizeLegibility;
+  -webkit-font-smoothing: antialiased;
+  --blue: #1764b0;
+  --teal: #087e80;
+  --teal-bright: #18b5b5;
+  --ink: #17324f;
+  --muted: #63758a;
+  --border: #e1e8ef;
+  --radius: 12px;
+  --shadow: 0 2px 6px #193a5c04;
+}

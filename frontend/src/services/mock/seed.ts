@@ -1,0 +1,216 @@
+import type { Complaint, WorkspaceData } from '../../domain/types';
+import { today } from '../../lib/format';
+
+export function newComplaint(): Complaint {
+  return {
+    id: `CC-${today().slice(0, 4)}-${crypto.randomUUID().slice(0, 6).toUpperCase()}`,
+    customer: '',
+    product: '',
+    date: today(),
+    batch: '',
+    quantity: '',
+    receivedBy: '',
+    site: '',
+    category: 'Product quality',
+    severity: 'Medium',
+    statement: '',
+    other: '',
+    status: 'Investigation',
+    owner: 'Quality Officer',
+    notes: '',
+    summaryReviewed: false,
+    files: [],
+    emailIds: [],
+    evidence: [],
+    requests: [],
+    causes: [],
+    whys: Array(5).fill(''),
+    occurrence: '',
+    escape: '',
+    actions: [],
+    preventive: '',
+    effectiveness: '',
+    supplies: Array.from({ length: 3 }, () => ({ reference: '', result: 'Pending', evidence: '' })),
+    feedback: '',
+    reviewComment: '',
+    revision: 1,
+    activity: [],
+  };
+}
+const activity = (text: string) => ({
+  at: '2026-11-27T10:00:00+05:30',
+  actor: 'Quality Officer',
+  text,
+});
+function example(
+  index: number,
+  customer: string,
+  product: string,
+  statement: string,
+  extra: Partial<Complaint> = {},
+): Complaint {
+  return {
+    ...newComplaint(),
+    id: `CC-2026-${String(index).padStart(3, '0')}`,
+    customer,
+    product,
+    statement,
+    date: '2026-11-20',
+    batch: `VL-26-${4100 + index}`,
+    quantity: '1,200',
+    receivedBy: 'Quality Officer',
+    site: 'Valia',
+    activity: [activity('Illustrative complaint registered.')],
+    ...extra,
+  };
+}
+const causes = [
+  {
+    id: 'cause-1',
+    description: 'Drum identification was not verified against the loading slip.',
+    outflow: 'Independent dispatch verification was incomplete.',
+    evidence: 'Illustrative signed checklist review EV-01.',
+    status: 'Validated' as const,
+  },
+];
+const actions = [
+  {
+    id: 'action-1',
+    description: 'Introduce an independent drum-to-loading-slip verification.',
+    causeId: 'cause-1',
+    owner: 'Logistics supervisor',
+    due: '2026-12-10',
+    verified: false,
+    proof: '',
+  },
+];
+export function seedData(): WorkspaceData {
+  return {
+    version: 1,
+    settings: { provider: 'Enterprise backend', model: '' },
+    emails: [
+      {
+        id: 'email-demo-1',
+        messageId: '<demo-order-101@example.invalid>',
+        hash: 'illustrative',
+        inReplyTo: '',
+        references: '',
+        subject: 'Order PO-1048 / batch confirmation',
+        from: 'purchasing@example.invalid',
+        to: 'quality@example.invalid',
+        cc: '',
+        date: '2026-11-18T09:30:00+05:30',
+        body: 'Please confirm batch allocation and the dispatch documentation for PO-1048. This is an illustrative customer message.',
+        customer: 'Illustrative Textile Customer',
+        order: 'PO-1048',
+        product: 'APCOTEX VP 150',
+        batch: 'VL-26-4103',
+        reviewed: true,
+        original: { id: 'illustrative', name: 'Illustrative order confirmation.eml', size: 0 },
+        attachments: [],
+      },
+    ],
+    complaints: [
+      example(
+        1,
+        'Illustrative Rubber Customer',
+        'Apcoflex N273E',
+        'Customer reports black particles in a rubber sheet. Complaint and retained samples need comparison.',
+        { severity: 'High', category: 'Foreign matter', emailIds: [] },
+      ),
+      example(
+        2,
+        'Illustrative Polymer Customer',
+        'APCOTEX SR 568',
+        'Large pieces and lumps reported during processing. Cooling and packing records requested.',
+        {
+          date: '2026-11-12',
+          category: 'Lumps / coagulation',
+          requests: [
+            {
+              id: 'request-1',
+              text: 'Provide retained sample inspection and batch process records.',
+              owner: 'QC laboratory',
+              status: 'Open',
+            },
+          ],
+        },
+      ),
+      example(
+        3,
+        'Illustrative Textile Customer',
+        'APCOTEX VP 150',
+        'Customer reports mixed batch labels on delivered drums.',
+        {
+          category: 'Packaging / labeling',
+          status: 'Awaiting approval',
+          summaryReviewed: true,
+          causes,
+          actions,
+          emailIds: ['email-demo-1'],
+          occurrence: 'Illustrative loading verification failure documented in EV-01.',
+          escape: 'Independent check did not detect the mix before dispatch.',
+          effectiveness: 'Verify three consecutive supplies against loading slips and drum labels.',
+          activity: [activity('RCA and CAPA submitted together for manager review.')],
+        },
+      ),
+      example(
+        4,
+        'Illustrative Coatings Customer',
+        'APCOTEX PT 515',
+        'Foaming reported during application. Mixing conditions reviewed.',
+        {
+          category: 'Application performance',
+          status: 'Approved',
+          approvedRevision: 1,
+          approvedAt: '2026-11-25T10:00:00+05:30',
+          summaryReviewed: true,
+          causes,
+          actions,
+          occurrence: 'Illustrative finding approved for demonstration.',
+          escape: 'Application-condition review recorded.',
+          effectiveness: 'Review three consecutive supplies and the agreed verification evidence.',
+          activity: [activity('Combined RCA/CAPA approved; effectiveness pending.')],
+        },
+      ),
+      example(
+        5,
+        'Illustrative Packaging Customer',
+        'APCOTEX VP 150',
+        'Damaged drum labels reported at receipt.',
+        {
+          category: 'Packaging / labeling',
+          status: 'Returned',
+          reviewComment: 'Add the dispatch inspection evidence and clarify the outflow cause.',
+          activity: [activity('Manager returned the package for additional evidence.')],
+        },
+      ),
+      example(
+        6,
+        'Illustrative Adhesives Customer',
+        'APCOTEX PT 515',
+        'Viscosity variation reported; investigation and effectiveness checks completed.',
+        {
+          date: '2026-10-14',
+          category: 'Viscosity',
+          status: 'Closed',
+          summaryReviewed: true,
+          approvedRevision: 1,
+          approvedAt: '2026-10-20T10:00:00+05:30',
+          closedAt: '2026-11-15T10:00:00+05:30',
+          causes,
+          actions: actions.map((a) => ({
+            ...a,
+            verified: true,
+            proof: 'Illustrative signed implementation record.',
+          })),
+          supplies: [1, 2, 3].map((i) => ({
+            reference: `SUP-DEMO-${i}`,
+            result: 'Satisfactory',
+            evidence: 'Illustrative inspection confirmed the agreed criteria.',
+          })),
+        },
+      ),
+    ],
+  };
+}

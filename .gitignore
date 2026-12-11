@@ -1,0 +1,39 @@
+node_modules/
+dist/
+coverage/
+.env
+.env.*
+!.env.example
+.venv/
+__pycache__/
+*.py[cod]
+.pytest_cache/
+.ruff_cache/
+*.egg-info/
+.DS_Store
+*.log
+*.tsbuildinfo
+playwright-report/
+test-results/
+artifacts/
+outputs/
+
+# Local credentials and private keys
+.aws/
+.ssh/
+.netrc
+.npmrc
+.pypirc
+*.pem
+*.key
+*.p12
+*.pfx
+credentials.json
+service-account*.json
+
+# Local nested checkout (not application source)
+/Apcotex-QC-use-case/
+
+.venv-local/
+backend/var/
+7. QC analytics and RCA Use case/

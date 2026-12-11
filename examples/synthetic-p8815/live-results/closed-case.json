@@ -1,0 +1,1353 @@
+{
+  "id": "SYN-P8815-2026-001",
+  "customer": "SYNTHETIC Paperboard Trials Ltd",
+  "product": "APCOTEX P 8815",
+  "date": "2026-12-02",
+  "site": "Taloja",
+  "batch": "SYN-P8815-261125-A",
+  "quantity": "23000",
+  "receivedBy": "SYN Quality Officer",
+  "category": "Application performance",
+  "severity": "Medium",
+  "statement": "SYNTHETIC TEST ONLY: Customer paper-coating trial using APCOTEX P 8815, batch SYN-P8815-261125-A, gave weak dry-pick/bond performance and coating dusting. Customer requests joint testing and RCA/CAPA before using the remaining material. 23 MT supplied; 2 MT used in trial and 21 MT held. No personal injury reported.",
+  "other": "SYNTHETIC proposed action owners/dates supplied for planning: Customer Process Engineer correct recipe by 2026-12-04; Apcotex Technical Service repeat application trial by 2026-12-05; Quality Manager introduce recipe verification/change-control by 2026-12-07. Effectiveness: three subsequent supplies, recipe independently checked at 12 dry binder parts per 100 dry pigment, three replicate bond results each >=300 N/m; record customer feedback. These are fictional test criteria, not Apcotex specifications.",
+  "status": "Closed",
+  "owner": "live-officer",
+  "notes": "SYNTHETIC — TEST ONLY. All names, results and events are invented. Current findings must be reviewed; no cause is prevalidated.\nGenerated analysis (draft): SYNTHETIC — TEST ONLY; all names, records, measurements and events are fictional and are not actual customer or Apcotex evidence. The customer reports weak dry-pick/bond performance and coating dusting in a trial (31080546-d7bd-4fcc-8298-27e5a28c4331; c4bc5b50-1824-44e1-88bc-ec0967b543fa). The strongest current explanation in this test fixture is an application recipe basis error: the approved trial recipe specified 12 dry binder parts per 100 dry pigment, while the trial recipe export recorded 12 wet parts at about 50% solids, equivalent to 6 dry parts, with no independent review field/signature (afbf7e3b-a0a9-4c3e-80a1-fdfc62550f3b; d047bd5d-db18-4ff4-9888-489e1cb45233). In a controlled crossover, both batch A and reference batch B showed low bond and dusting at 6 dry parts, and both met the fictional criterion with no dusting at 12 dry parts. This supports insufficient dry binder dose, rather than a batch-specific defect, as the leading explanation for the bench-trial result. The fixture limits inference to those controlled bench conditions; production repeat and three subsequent supplies remain outstanding (afbf7e3b-a0a9-4c3e-80a1-fdfc62550f3b). Batch A and B QC values were broadly comparable: A versus B pH 6.20 vs 6.25, NVM 49.8% vs 49.9%, viscosity 440 vs 480 mPa.s, surface tension 51.5 vs 52.0 mN/m, VOC 160 vs 155 ppm, and particle size 154 vs 156 nm (1d836854-8b5a-47a3-bda9-0118e419b2a2; ce29db64-7fef-460b-bd30-0ad4893e5abc). These comparisons are not by themselves a specification assessment. The supplied reviewed record reports no manufacturing temperature excursion, off-spec release, or faulty instrument, and states batch release QC covers latex properties, not customer recipe setup/application (afbf7e3b-a0a9-4c3e-80a1-fdfc62550f3b).\nProposed preliminary corrections: Probable causal explanation for the reported trial issue: binder was dosed at 6 rather than the approved 12 dry parts per 100 dry pigment due to wet/dry basis confusion. This is a leading explanation supported by the controlled crossover, not a formally validated or approved root cause. Applicability to customer production conditions remains to be tested. The complaint and all supporting test evidence are explicitly SYNTHETIC — TEST ONLY.\nInvestigation recommendations:\nProposed owner Customer Process Engineer; proposed date 2026-12-04: correct the recipe to 12 dry binder parts per 100 dry pigment and document the dry/wet conversion basis.\nProposed owner Apcotex Technical Service; proposed date 2026-12-05: repeat the application trial with recipe basis independently confirmed, documenting conditions and replicate results.\nProposed owner Quality Manager; proposed date 2026-12-07: introduce recipe verification/change-control that requires explicit dry/wet basis and independent review before trial use.\nEffectiveness check using the supplied fictional criteria: across three subsequent supplies, verify the recipe independently at 12 dry binder parts per 100 dry pigment, obtain three replicate bond results per supply each at least 300 N/m, confirm no visible dusting, and record customer feedback. These criteria are test-fixture criteria, not Apcotex specifications.",
+  "summaryReviewed": true,
+  "files": [
+    {
+      "id": "31080546-d7bd-4fcc-8298-27e5a28c4331",
+      "name": "SYNTHETIC-P8815-Complaint.xlsx",
+      "size": 28663
+    }
+  ],
+  "emailIds": [
+    "52f11eeb-e385-43c8-a874-2f96da9ae86b",
+    "c4bc5b50-1824-44e1-88bc-ec0967b543fa"
+  ],
+  "evidence": [
+    {
+      "id": "afbf7e3b-a0a9-4c3e-80a1-fdfc62550f3b",
+      "name": "SYN-VER-01-controlled-trials.txt",
+      "size": 2794,
+      "finding": "SYNTHETIC verified within test fixture only. Original observations reviewed, not real customer data. Controlled crossover changes only dry binder dose; both batches fail at 6 and pass at 12.",
+      "kind": "Verified fact",
+      "reviewed": true
+    },
+    {
+      "id": "1d836854-8b5a-47a3-bda9-0118e419b2a2",
+      "name": "SYN-QC-complaint.csv",
+      "size": 235,
+      "finding": "SYNTHETIC verified within test fixture only. Original observations reviewed, not real customer data. See original source rows; comparable sampling and test conditions documented.",
+      "kind": "Verified fact",
+      "reviewed": true
+    },
+    {
+      "id": "ce29db64-7fef-460b-bd30-0ad4893e5abc",
+      "name": "SYN-QC-reference.csv",
+      "size": 236,
+      "finding": "SYNTHETIC verified within test fixture only. Original observations reviewed, not real customer data. See original source rows; comparable sampling and test conditions documented.",
+      "kind": "Verified fact",
+      "reviewed": true
+    },
+    {
+      "id": "d047bd5d-db18-4ff4-9888-489e1cb45233",
+      "name": "SYN-RECIPE-01.csv",
+      "size": 368,
+      "finding": "SYNTHETIC verified within test fixture only. Original observations reviewed, not real customer data. See original source rows; comparable sampling and test conditions documented.",
+      "kind": "Verified fact",
+      "reviewed": true
+    }
+  ],
+  "requests": [],
+  "causes": [
+    {
+      "id": "fd164eba-5ef3-4120-adc0-2fa2ed777ab4",
+      "description": "Method / application recipe: The customer trial used 12 wet binder parts at about 50% solids (6 dry parts per 100 dry pigment), whereas the fictional approved trial recipe called for 12 dry parts per 100 dry pigment. Controlled crossover results show both batches fail the fictional performance criterion at 6 dry parts and meet it at 12 dry parts.",
+      "outflow": "The recipe record had no independent dry/wet basis review field or reviewer signature, and batch release QC did not assess customer recipe setup or application trial. Thus the recipe discrepancy was not intercepted before the application trial.",
+      "evidence": "References (not validation): afbf7e3b-a0a9-4c3e-80a1-fdfc62550f3b, d047bd5d-db18-4ff4-9888-489e1cb45233; Verify: Correct the recipe to 12 dry binder parts per 100 dry pigment, independently check the basis, and repeat the application trial under documented conditions; confirm three replicate bond results meet the supplied fictional criterion and no visible dusting occurs.; SYNTHETIC OFFICER REVIEW: SYN-VER-01 crossover and recipe record reviewed; afbf7e3b-a0a9-4c3e-80a1-fdfc62550f3b.",
+      "status": "Validated"
+    }
+  ],
+  "whys": [
+    "Occurrence — Why were weak bond/dusting results observed? In the controlled crossover, both batches at 6 dry binder parts showed bond values of 208–224 N/m and dusting in all three replicates; at 12 dry parts, values were 338–352 N/m with no dusting in all three replicates. These are fictional test results, not production-confirmed outcomes. (afbf7e3b-a0a9-4c3e-80a1-fdfc62550f3b)",
+    "Occurrence — Why was the binder dose 6 rather than 12 dry parts? The trial recipe export recorded 12 wet parts at approximately 50% solids, yielding 6 dry parts, while the approved trial recipe required 12 dry parts. (afbf7e3b-a0a9-4c3e-80a1-fdfc62550f3b; d047bd5d-db18-4ff4-9888-489e1cb45233)",
+    "Occurrence — Why was the recipe recorded on the wrong basis? The supplied change-log summary says a copied legacy recipe stored 12 wet parts at about 50% solids; the evidence does not establish the full human/process sequence that produced or selected that copied recipe. (afbf7e3b-a0a9-4c3e-80a1-fdfc62550f3b)",
+    "Escape — Why did the recipe discrepancy reach the trial without interception? The customer recipe record had no independent dry/wet basis review field or reviewer signature. (afbf7e3b-a0a9-4c3e-80a1-fdfc62550f3b; d047bd5d-db18-4ff4-9888-489e1cb45233)",
+    "Escape — Why did batch release QC not catch the application setup issue? The supplied record states batch release QC covers latex properties, not customer recipe setup or application trial; no other pre-trial control is evidenced. (afbf7e3b-a0a9-4c3e-80a1-fdfc62550f3b)"
+  ],
+  "occurrence": "Leading explanation: the application trial was run at 6 dry binder parts per 100 dry pigment instead of the fictional approved 12 dry parts, due to wet/dry basis confusion in the recipe record. The controlled crossover supports dose as the driver under the tested bench conditions: both batches failed at 6 dry parts and passed at 12 dry parts. This does not yet establish performance under all customer production conditions or a formally approved root cause. (afbf7e3b-a0a9-4c3e-80a1-fdfc62550f3b; d047bd5d-db18-4ff4-9888-489e1cb45233) SYNTHETIC OFFICER REVIEW: controlled bench evidence supports the recipe-basis error; full production confirmation is still planned.",
+  "escape": "The recipe record lacked an independent dry/wet basis review field or reviewer signature, and the supplied record says batch release QC did not cover customer recipe setup/application. This explains the apparent escape path in the available evidence; the exact operation of any other pre-trial review control is not documented. (afbf7e3b-a0a9-4c3e-80a1-fdfc62550f3b; d047bd5d-db18-4ff4-9888-489e1cb45233)",
+  "actions": [
+    {
+      "id": "a42e6205-cfcc-4f6d-a8ac-ea55d5ffb800",
+      "description": "SYNTHETIC — TEST ONLY: Correct the trial recipe to 12 dry binder parts per 100 dry pigment; document the dry/wet conversion basis and obtain an independent basis check before use.",
+      "causeId": "fd164eba-5ef3-4120-adc0-2fa2ed777ab4",
+      "owner": "Customer Process Engineer (proposed)",
+      "due": "2026-12-04",
+      "verified": true,
+      "proof": "SYNTHETIC future-state exercise: corrected recipe and signed independent check SYN-IMP-01; not a real completed action."
+    },
+    {
+      "id": "73962a08-d9d9-4303-921c-b1ffce9d5101",
+      "description": "SYNTHETIC — TEST ONLY: Repeat the application trial under documented conditions using the independently confirmed 12-dry-part recipe; record three replicate bond results and whether visible dusting occurs. Production-condition confirmation remains outstanding.",
+      "causeId": "fd164eba-5ef3-4120-adc0-2fa2ed777ab4",
+      "owner": "Apcotex Technical Service (proposed)",
+      "due": "2026-12-05",
+      "verified": true,
+      "proof": "SYNTHETIC future-state exercise: corrected recipe and signed independent check SYN-IMP-01; not a real completed action."
+    },
+    {
+      "id": "d23ee0b7-6b56-4bf5-b022-2c398bd53657",
+      "description": "SYNTHETIC — TEST ONLY: Implement recipe verification/change control requiring an explicit dry/wet basis and independent review before trial use; ensure the review is recorded. This addresses the documented escape path: no independent basis review field or reviewer signature, while batch release QC does not assess customer recipe setup or application.",
+      "causeId": "fd164eba-5ef3-4120-adc0-2fa2ed777ab4",
+      "owner": "Quality Manager (proposed)",
+      "due": "2026-12-07",
+      "verified": true,
+      "proof": "SYNTHETIC future-state exercise: corrected recipe and signed independent check SYN-IMP-01; not a real completed action."
+    }
+  ],
+  "preventive": "SYNTHETIC — TEST ONLY: Add a documented independent dry/wet-basis check to customer application recipe preparation and change control before trials. Keep this control distinct from batch release QC, which the supplied record says does not cover customer recipe setup or application. The current leading explanation is insufficient dry binder dose: the recipe export indicates 6 rather than the fictional approved 12 dry parts per 100 dry pigment, and the controlled crossover showed both batches failed the fictional criterion at 6 dry parts (bond 208–224 N/m with dusting in all replicates) and met it at 12 dry parts (338–352 N/m with no dusting). This supports the explanation under the tested bench conditions, but does not establish performance under all production conditions or constitute formal RCA approval.",
+  "effectiveness": "SYNTHETIC — TEST ONLY: Across three subsequent supplies, verify and record that the recipe is independently checked at 12 dry binder parts per 100 dry pigment; obtain three replicate bond results per supply, each at least 300 N/m; confirm no visible dusting; and record customer feedback. These are fictional test-fixture criteria, not Apcotex specifications. Production repeat and subsequent-supply results remain outstanding.",
+  "supplies": [
+    {
+      "reference": "SYN-SUP-1 simulated 2026-12-08",
+      "result": "Satisfactory",
+      "evidence": "SYNTHETIC future-state exercise: 12 dry parts independently checked; bond 338/342/340 N/m, no dusting. Not an actual supply."
+    },
+    {
+      "reference": "SYN-SUP-2 simulated 2026-12-10",
+      "result": "Satisfactory",
+      "evidence": "SYNTHETIC future-state exercise: 12 dry parts independently checked; bond 338/342/340 N/m, no dusting. Not an actual supply."
+    },
+    {
+      "reference": "SYN-SUP-3 simulated 2026-12-12",
+      "result": "Satisfactory",
+      "evidence": "SYNTHETIC future-state exercise: 12 dry parts independently checked; bond 338/342/340 N/m, no dusting. Not an actual supply."
+    }
+  ],
+  "feedback": "SYNTHETIC future-state feedback: customer accepts controlled recipe and reports no recurrence. Not actual customer feedback.",
+  "reviewComment": "",
+  "revision": 1,
+  "approvedRevision": 1,
+  "approvedAt": "2026-12-02T10:23:37.845248+00:00",
+  "closedAt": "2026-12-02T10:23:38.709445+00:00",
+  "activity": [
+    {
+      "at": "2026-12-02T10:23:38.711956+00:00",
+      "actor": "live-manager",
+      "text": "Manager decision: close"
+    },
+    {
+      "at": "2026-12-02T10:23:38.651195+00:00",
+      "actor": "live-officer",
+      "text": "Implementation evidence updated"
+    },
+    {
+      "at": "2026-12-02T10:23:37.847295+00:00",
+      "actor": "live-manager",
+      "text": "Manager decision: approve"
+    },
+    {
+      "at": "2026-12-02T10:23:37.783174+00:00",
+      "actor": "live-officer",
+      "text": "Investigation updated / package submitted"
+    },
+    {
+      "at": "2026-12-02T10:23:37.690937+00:00",
+      "actor": "live-officer",
+      "text": "OpenAI CAPA draft generated; review required"
+    },
+    {
+      "at": "2026-12-02T10:23:31.146307+00:00",
+      "actor": "live-officer",
+      "text": "Investigation updated"
+    },
+    {
+      "at": "2026-12-02T10:23:31.087705+00:00",
+      "actor": "live-officer",
+      "text": "OpenAI RCA draft generated; review required"
+    },
+    {
+      "at": "2026-12-02T10:23:08.974103+00:00",
+      "actor": "live-officer",
+      "text": "Automatic batch/QC parameter comparison recorded"
+    },
+    {
+      "at": "2026-12-02T10:23:08.929954+00:00",
+      "actor": "live-officer",
+      "text": "Investigation updated"
+    },
+    {
+      "at": "2026-12-02T10:23:08.525358+00:00",
+      "actor": "live-officer",
+      "text": "Complaint registered"
+    }
+  ],
+  "sourceRefs": [],
+  "legacyStatus": "",
+  "conflicts": [],
+  "generationRefs": [
+    "f28c0f40-e619-4bd1-a536-a3aeceacda89",
+    "1b824fae-8495-4a1f-8dc6-2f39e9f32526"
+  ],
+  "numericFindings": [
+    {
+      "kind": "automatic_batch_comparison",
+      "classification": "Calculated finding",
+      "method": "Arithmetic means of detected numeric observations; categorical values compared directly",
+      "basis": "All detected parameters; no time alignment, causal inference or specification assessment. Review methods and sampling windows.",
+      "sources": [
+        {
+          "source_id": "1d836854-8b5a-47a3-bda9-0118e419b2a2",
+          "name": "SYN-QC-complaint.csv",
+          "sha256": "6c4ef3d4e44e5a65888c6cfd0bb8666a0d46c0650ce014acf8215632aa657fc4",
+          "plant": "Taloja"
+        },
+        {
+          "source_id": "ce29db64-7fef-460b-bd30-0ad4893e5abc",
+          "name": "SYN-QC-reference.csv",
+          "sha256": "763aebc9b572c801aa0288107f9daf3ba39ce0e770902824f1dffbe1355c6cf1",
+          "plant": "Taloja"
+        }
+      ],
+      "batch_options": {
+        "complaint": [
+          "SYN-P8815-261125-A"
+        ],
+        "reference": [
+          "SYN-P8815-261126-B"
+        ]
+      },
+      "selected_batches": {
+        "complaint": "SYN-P8815-261125-A",
+        "reference": "SYN-P8815-261126-B"
+      },
+      "selection_needed": false,
+      "warnings": [],
+      "rows": [
+        {
+          "parameter": "NVM",
+          "key": "nvm",
+          "unit": "%",
+          "difference": "-0.1",
+          "percent_difference": "-0.2004008016032064128256513026",
+          "difference_unit": "percentage points",
+          "status": "Compared",
+          "notes": [],
+          "complaint": {
+            "source_id": "1d836854-8b5a-47a3-bda9-0118e419b2a2",
+            "name": "SYN-QC-complaint.csv",
+            "sha256": "6c4ef3d4e44e5a65888c6cfd0bb8666a0d46c0650ce014acf8215632aa657fc4",
+            "sheet": "CSV",
+            "batch": "SYN-P8815-261125-A",
+            "locators": [
+              {
+                "row": 2,
+                "column": 4
+              }
+            ],
+            "cell_count": 1,
+            "row_ranges_by_column": {
+              "4": [
+                [
+                  2,
+                  2
+                ]
+              ]
+            },
+            "locator_preview_truncated": false,
+            "original_unit": "%",
+            "unit": "%",
+            "mean": "49.8",
+            "min": "49.8",
+            "max": "49.8",
+            "count": 1,
+            "excluded_rows": [],
+            "non_numeric_values": [],
+            "value": "49.8",
+            "conditions": {},
+            "issues": []
+          },
+          "reference": {
+            "source_id": "ce29db64-7fef-460b-bd30-0ad4893e5abc",
+            "name": "SYN-QC-reference.csv",
+            "sha256": "763aebc9b572c801aa0288107f9daf3ba39ce0e770902824f1dffbe1355c6cf1",
+            "sheet": "CSV",
+            "batch": "SYN-P8815-261126-B",
+            "locators": [
+              {
+                "row": 2,
+                "column": 4
+              }
+            ],
+            "cell_count": 1,
+            "row_ranges_by_column": {
+              "4": [
+                [
+                  2,
+                  2
+                ]
+              ]
+            },
+            "locator_preview_truncated": false,
+            "original_unit": "%",
+            "unit": "%",
+            "mean": "49.9",
+            "min": "49.9",
+            "max": "49.9",
+            "count": 1,
+            "excluded_rows": [],
+            "non_numeric_values": [],
+            "value": "49.9",
+            "conditions": {},
+            "issues": []
+          },
+          "source_candidates": [
+            [
+              {
+                "source_id": "1d836854-8b5a-47a3-bda9-0118e419b2a2",
+                "name": "SYN-QC-complaint.csv",
+                "sha256": "6c4ef3d4e44e5a65888c6cfd0bb8666a0d46c0650ce014acf8215632aa657fc4",
+                "sheet": "CSV",
+                "batch": "SYN-P8815-261125-A",
+                "locators": [
+                  {
+                    "row": 2,
+                    "column": 4
+                  }
+                ],
+                "cell_count": 1,
+                "row_ranges_by_column": {
+                  "4": [
+                    [
+                      2,
+                      2
+                    ]
+                  ]
+                },
+                "locator_preview_truncated": false,
+                "original_unit": "%",
+                "unit": "%",
+                "mean": "49.8",
+                "min": "49.8",
+                "max": "49.8",
+                "count": 1,
+                "excluded_rows": [],
+                "non_numeric_values": [],
+                "value": "49.8",
+                "conditions": {},
+                "issues": []
+              }
+            ],
+            [
+              {
+                "source_id": "ce29db64-7fef-460b-bd30-0ad4893e5abc",
+                "name": "SYN-QC-reference.csv",
+                "sha256": "763aebc9b572c801aa0288107f9daf3ba39ce0e770902824f1dffbe1355c6cf1",
+                "sheet": "CSV",
+                "batch": "SYN-P8815-261126-B",
+                "locators": [
+                  {
+                    "row": 2,
+                    "column": 4
+                  }
+                ],
+                "cell_count": 1,
+                "row_ranges_by_column": {
+                  "4": [
+                    [
+                      2,
+                      2
+                    ]
+                  ]
+                },
+                "locator_preview_truncated": false,
+                "original_unit": "%",
+                "unit": "%",
+                "mean": "49.9",
+                "min": "49.9",
+                "max": "49.9",
+                "count": 1,
+                "excluded_rows": [],
+                "non_numeric_values": [],
+                "value": "49.9",
+                "conditions": {},
+                "issues": []
+              }
+            ]
+          ]
+        },
+        {
+          "parameter": "Particle size",
+          "key": "particlesize",
+          "unit": "nm",
+          "difference": "-2",
+          "percent_difference": "-1.282051282051282051282051282",
+          "difference_unit": "nm",
+          "status": "Compared",
+          "notes": [],
+          "complaint": {
+            "source_id": "1d836854-8b5a-47a3-bda9-0118e419b2a2",
+            "name": "SYN-QC-complaint.csv",
+            "sha256": "6c4ef3d4e44e5a65888c6cfd0bb8666a0d46c0650ce014acf8215632aa657fc4",
+            "sheet": "CSV",
+            "batch": "SYN-P8815-261125-A",
+            "locators": [
+              {
+                "row": 2,
+                "column": 8
+              }
+            ],
+            "cell_count": 1,
+            "row_ranges_by_column": {
+              "8": [
+                [
+                  2,
+                  2
+                ]
+              ]
+            },
+            "locator_preview_truncated": false,
+            "original_unit": "nm",
+            "unit": "nm",
+            "mean": "154",
+            "min": "154",
+            "max": "154",
+            "count": 1,
+            "excluded_rows": [],
+            "non_numeric_values": [],
+            "value": "154",
+            "conditions": {},
+            "issues": []
+          },
+          "reference": {
+            "source_id": "ce29db64-7fef-460b-bd30-0ad4893e5abc",
+            "name": "SYN-QC-reference.csv",
+            "sha256": "763aebc9b572c801aa0288107f9daf3ba39ce0e770902824f1dffbe1355c6cf1",
+            "sheet": "CSV",
+            "batch": "SYN-P8815-261126-B",
+            "locators": [
+              {
+                "row": 2,
+                "column": 8
+              }
+            ],
+            "cell_count": 1,
+            "row_ranges_by_column": {
+              "8": [
+                [
+                  2,
+                  2
+                ]
+              ]
+            },
+            "locator_preview_truncated": false,
+            "original_unit": "nm",
+            "unit": "nm",
+            "mean": "156",
+            "min": "156",
+            "max": "156",
+            "count": 1,
+            "excluded_rows": [],
+            "non_numeric_values": [],
+            "value": "156",
+            "conditions": {},
+            "issues": []
+          },
+          "source_candidates": [
+            [
+              {
+                "source_id": "1d836854-8b5a-47a3-bda9-0118e419b2a2",
+                "name": "SYN-QC-complaint.csv",
+                "sha256": "6c4ef3d4e44e5a65888c6cfd0bb8666a0d46c0650ce014acf8215632aa657fc4",
+                "sheet": "CSV",
+                "batch": "SYN-P8815-261125-A",
+                "locators": [
+                  {
+                    "row": 2,
+                    "column": 8
+                  }
+                ],
+                "cell_count": 1,
+                "row_ranges_by_column": {
+                  "8": [
+                    [
+                      2,
+                      2
+                    ]
+                  ]
+                },
+                "locator_preview_truncated": false,
+                "original_unit": "nm",
+                "unit": "nm",
+                "mean": "154",
+                "min": "154",
+                "max": "154",
+                "count": 1,
+                "excluded_rows": [],
+                "non_numeric_values": [],
+                "value": "154",
+                "conditions": {},
+                "issues": []
+              }
+            ],
+            [
+              {
+                "source_id": "ce29db64-7fef-460b-bd30-0ad4893e5abc",
+                "name": "SYN-QC-reference.csv",
+                "sha256": "763aebc9b572c801aa0288107f9daf3ba39ce0e770902824f1dffbe1355c6cf1",
+                "sheet": "CSV",
+                "batch": "SYN-P8815-261126-B",
+                "locators": [
+                  {
+                    "row": 2,
+                    "column": 8
+                  }
+                ],
+                "cell_count": 1,
+                "row_ranges_by_column": {
+                  "8": [
+                    [
+                      2,
+                      2
+                    ]
+                  ]
+                },
+                "locator_preview_truncated": false,
+                "original_unit": "nm",
+                "unit": "nm",
+                "mean": "156",
+                "min": "156",
+                "max": "156",
+                "count": 1,
+                "excluded_rows": [],
+                "non_numeric_values": [],
+                "value": "156",
+                "conditions": {},
+                "issues": []
+              }
+            ]
+          ]
+        },
+        {
+          "parameter": "pH",
+          "key": "ph",
+          "unit": "pH",
+          "difference": "-0.05",
+          "percent_difference": null,
+          "difference_unit": "pH",
+          "status": "Compared",
+          "notes": [
+            "Relative percentage is not reported for pH or temperature"
+          ],
+          "complaint": {
+            "source_id": "1d836854-8b5a-47a3-bda9-0118e419b2a2",
+            "name": "SYN-QC-complaint.csv",
+            "sha256": "6c4ef3d4e44e5a65888c6cfd0bb8666a0d46c0650ce014acf8215632aa657fc4",
+            "sheet": "CSV",
+            "batch": "SYN-P8815-261125-A",
+            "locators": [
+              {
+                "row": 2,
+                "column": 3
+              }
+            ],
+            "cell_count": 1,
+            "row_ranges_by_column": {
+              "3": [
+                [
+                  2,
+                  2
+                ]
+              ]
+            },
+            "locator_preview_truncated": false,
+            "original_unit": "pH",
+            "unit": "pH",
+            "mean": "6.2",
+            "min": "6.2",
+            "max": "6.2",
+            "count": 1,
+            "excluded_rows": [],
+            "non_numeric_values": [],
+            "value": "6.2",
+            "conditions": {
+              "temperature": [
+                "25"
+              ]
+            },
+            "issues": []
+          },
+          "reference": {
+            "source_id": "ce29db64-7fef-460b-bd30-0ad4893e5abc",
+            "name": "SYN-QC-reference.csv",
+            "sha256": "763aebc9b572c801aa0288107f9daf3ba39ce0e770902824f1dffbe1355c6cf1",
+            "sheet": "CSV",
+            "batch": "SYN-P8815-261126-B",
+            "locators": [
+              {
+                "row": 2,
+                "column": 3
+              }
+            ],
+            "cell_count": 1,
+            "row_ranges_by_column": {
+              "3": [
+                [
+                  2,
+                  2
+                ]
+              ]
+            },
+            "locator_preview_truncated": false,
+            "original_unit": "pH",
+            "unit": "pH",
+            "mean": "6.25",
+            "min": "6.25",
+            "max": "6.25",
+            "count": 1,
+            "excluded_rows": [],
+            "non_numeric_values": [],
+            "value": "6.25",
+            "conditions": {
+              "temperature": [
+                "25"
+              ]
+            },
+            "issues": []
+          },
+          "source_candidates": [
+            [
+              {
+                "source_id": "1d836854-8b5a-47a3-bda9-0118e419b2a2",
+                "name": "SYN-QC-complaint.csv",
+                "sha256": "6c4ef3d4e44e5a65888c6cfd0bb8666a0d46c0650ce014acf8215632aa657fc4",
+                "sheet": "CSV",
+                "batch": "SYN-P8815-261125-A",
+                "locators": [
+                  {
+                    "row": 2,
+                    "column": 3
+                  }
+                ],
+                "cell_count": 1,
+                "row_ranges_by_column": {
+                  "3": [
+                    [
+                      2,
+                      2
+                    ]
+                  ]
+                },
+                "locator_preview_truncated": false,
+                "original_unit": "pH",
+                "unit": "pH",
+                "mean": "6.2",
+                "min": "6.2",
+                "max": "6.2",
+                "count": 1,
+                "excluded_rows": [],
+                "non_numeric_values": [],
+                "value": "6.2",
+                "conditions": {
+                  "temperature": [
+                    "25"
+                  ]
+                },
+                "issues": []
+              }
+            ],
+            [
+              {
+                "source_id": "ce29db64-7fef-460b-bd30-0ad4893e5abc",
+                "name": "SYN-QC-reference.csv",
+                "sha256": "763aebc9b572c801aa0288107f9daf3ba39ce0e770902824f1dffbe1355c6cf1",
+                "sheet": "CSV",
+                "batch": "SYN-P8815-261126-B",
+                "locators": [
+                  {
+                    "row": 2,
+                    "column": 3
+                  }
+                ],
+                "cell_count": 1,
+                "row_ranges_by_column": {
+                  "3": [
+                    [
+                      2,
+                      2
+                    ]
+                  ]
+                },
+                "locator_preview_truncated": false,
+                "original_unit": "pH",
+                "unit": "pH",
+                "mean": "6.25",
+                "min": "6.25",
+                "max": "6.25",
+                "count": 1,
+                "excluded_rows": [],
+                "non_numeric_values": [],
+                "value": "6.25",
+                "conditions": {
+                  "temperature": [
+                    "25"
+                  ]
+                },
+                "issues": []
+              }
+            ]
+          ]
+        },
+        {
+          "parameter": "Record classification",
+          "key": "recordclassification",
+          "unit": "",
+          "difference": "No change",
+          "percent_difference": null,
+          "difference_unit": "",
+          "status": "Compared",
+          "notes": [
+            "Categorical comparison; percentages do not apply"
+          ],
+          "complaint": {
+            "source_id": "1d836854-8b5a-47a3-bda9-0118e419b2a2",
+            "name": "SYN-QC-complaint.csv",
+            "sha256": "6c4ef3d4e44e5a65888c6cfd0bb8666a0d46c0650ce014acf8215632aa657fc4",
+            "sheet": "CSV",
+            "batch": "SYN-P8815-261125-A",
+            "locators": [
+              {
+                "row": 2,
+                "column": 1
+              }
+            ],
+            "cell_count": 1,
+            "row_ranges_by_column": {
+              "1": [
+                [
+                  2,
+                  2
+                ]
+              ]
+            },
+            "locator_preview_truncated": false,
+            "original_unit": "",
+            "unit": "",
+            "mean": null,
+            "min": null,
+            "max": null,
+            "count": 0,
+            "excluded_rows": [],
+            "non_numeric_values": [
+              "SYNTHETIC — TEST ONLY. All names, results and events are invented."
+            ],
+            "value": "SYNTHETIC — TEST ONLY. All names, results and events are invented.",
+            "conditions": {},
+            "issues": []
+          },
+          "reference": {
+            "source_id": "ce29db64-7fef-460b-bd30-0ad4893e5abc",
+            "name": "SYN-QC-reference.csv",
+            "sha256": "763aebc9b572c801aa0288107f9daf3ba39ce0e770902824f1dffbe1355c6cf1",
+            "sheet": "CSV",
+            "batch": "SYN-P8815-261126-B",
+            "locators": [
+              {
+                "row": 2,
+                "column": 1
+              }
+            ],
+            "cell_count": 1,
+            "row_ranges_by_column": {
+              "1": [
+                [
+                  2,
+                  2
+                ]
+              ]
+            },
+            "locator_preview_truncated": false,
+            "original_unit": "",
+            "unit": "",
+            "mean": null,
+            "min": null,
+            "max": null,
+            "count": 0,
+            "excluded_rows": [],
+            "non_numeric_values": [
+              "SYNTHETIC — TEST ONLY. All names, results and events are invented."
+            ],
+            "value": "SYNTHETIC — TEST ONLY. All names, results and events are invented.",
+            "conditions": {},
+            "issues": []
+          },
+          "source_candidates": [
+            [
+              {
+                "source_id": "1d836854-8b5a-47a3-bda9-0118e419b2a2",
+                "name": "SYN-QC-complaint.csv",
+                "sha256": "6c4ef3d4e44e5a65888c6cfd0bb8666a0d46c0650ce014acf8215632aa657fc4",
+                "sheet": "CSV",
+                "batch": "SYN-P8815-261125-A",
+                "locators": [
+                  {
+                    "row": 2,
+                    "column": 1
+                  }
+                ],
+                "cell_count": 1,
+                "row_ranges_by_column": {
+                  "1": [
+                    [
+                      2,
+                      2
+                    ]
+                  ]
+                },
+                "locator_preview_truncated": false,
+                "original_unit": "",
+                "unit": "",
+                "mean": null,
+                "min": null,
+                "max": null,
+                "count": 0,
+                "excluded_rows": [],
+                "non_numeric_values": [
+                  "SYNTHETIC — TEST ONLY. All names, results and events are invented."
+                ],
+                "value": "SYNTHETIC — TEST ONLY. All names, results and events are invented.",
+                "conditions": {},
+                "issues": []
+              }
+            ],
+            [
+              {
+                "source_id": "ce29db64-7fef-460b-bd30-0ad4893e5abc",
+                "name": "SYN-QC-reference.csv",
+                "sha256": "763aebc9b572c801aa0288107f9daf3ba39ce0e770902824f1dffbe1355c6cf1",
+                "sheet": "CSV",
+                "batch": "SYN-P8815-261126-B",
+                "locators": [
+                  {
+                    "row": 2,
+                    "column": 1
+                  }
+                ],
+                "cell_count": 1,
+                "row_ranges_by_column": {
+                  "1": [
+                    [
+                      2,
+                      2
+                    ]
+                  ]
+                },
+                "locator_preview_truncated": false,
+                "original_unit": "",
+                "unit": "",
+                "mean": null,
+                "min": null,
+                "max": null,
+                "count": 0,
+                "excluded_rows": [],
+                "non_numeric_values": [
+                  "SYNTHETIC — TEST ONLY. All names, results and events are invented."
+                ],
+                "value": "SYNTHETIC — TEST ONLY. All names, results and events are invented.",
+                "conditions": {},
+                "issues": []
+              }
+            ]
+          ]
+        },
+        {
+          "parameter": "Surface tension",
+          "key": "surfacetension",
+          "unit": "mN/m",
+          "difference": "-0.5",
+          "percent_difference": "-0.9615384615384615384615384615",
+          "difference_unit": "mN/m",
+          "status": "Compared",
+          "notes": [],
+          "complaint": {
+            "source_id": "1d836854-8b5a-47a3-bda9-0118e419b2a2",
+            "name": "SYN-QC-complaint.csv",
+            "sha256": "6c4ef3d4e44e5a65888c6cfd0bb8666a0d46c0650ce014acf8215632aa657fc4",
+            "sheet": "CSV",
+            "batch": "SYN-P8815-261125-A",
+            "locators": [
+              {
+                "row": 2,
+                "column": 6
+              }
+            ],
+            "cell_count": 1,
+            "row_ranges_by_column": {
+              "6": [
+                [
+                  2,
+                  2
+                ]
+              ]
+            },
+            "locator_preview_truncated": false,
+            "original_unit": "mN/m",
+            "unit": "mN/m",
+            "mean": "51.5",
+            "min": "51.5",
+            "max": "51.5",
+            "count": 1,
+            "excluded_rows": [],
+            "non_numeric_values": [],
+            "value": "51.5",
+            "conditions": {},
+            "issues": []
+          },
+          "reference": {
+            "source_id": "ce29db64-7fef-460b-bd30-0ad4893e5abc",
+            "name": "SYN-QC-reference.csv",
+            "sha256": "763aebc9b572c801aa0288107f9daf3ba39ce0e770902824f1dffbe1355c6cf1",
+            "sheet": "CSV",
+            "batch": "SYN-P8815-261126-B",
+            "locators": [
+              {
+                "row": 2,
+                "column": 6
+              }
+            ],
+            "cell_count": 1,
+            "row_ranges_by_column": {
+              "6": [
+                [
+                  2,
+                  2
+                ]
+              ]
+            },
+            "locator_preview_truncated": false,
+            "original_unit": "mN/m",
+            "unit": "mN/m",
+            "mean": "52.0",
+            "min": "52.0",
+            "max": "52.0",
+            "count": 1,
+            "excluded_rows": [],
+            "non_numeric_values": [],
+            "value": "52.0",
+            "conditions": {},
+            "issues": []
+          },
+          "source_candidates": [
+            [
+              {
+                "source_id": "1d836854-8b5a-47a3-bda9-0118e419b2a2",
+                "name": "SYN-QC-complaint.csv",
+                "sha256": "6c4ef3d4e44e5a65888c6cfd0bb8666a0d46c0650ce014acf8215632aa657fc4",
+                "sheet": "CSV",
+                "batch": "SYN-P8815-261125-A",
+                "locators": [
+                  {
+                    "row": 2,
+                    "column": 6
+                  }
+                ],
+                "cell_count": 1,
+                "row_ranges_by_column": {
+                  "6": [
+                    [
+                      2,
+                      2
+                    ]
+                  ]
+                },
+                "locator_preview_truncated": false,
+                "original_unit": "mN/m",
+                "unit": "mN/m",
+                "mean": "51.5",
+                "min": "51.5",
+                "max": "51.5",
+                "count": 1,
+                "excluded_rows": [],
+                "non_numeric_values": [],
+                "value": "51.5",
+                "conditions": {},
+                "issues": []
+              }
+            ],
+            [
+              {
+                "source_id": "ce29db64-7fef-460b-bd30-0ad4893e5abc",
+                "name": "SYN-QC-reference.csv",
+                "sha256": "763aebc9b572c801aa0288107f9daf3ba39ce0e770902824f1dffbe1355c6cf1",
+                "sheet": "CSV",
+                "batch": "SYN-P8815-261126-B",
+                "locators": [
+                  {
+                    "row": 2,
+                    "column": 6
+                  }
+                ],
+                "cell_count": 1,
+                "row_ranges_by_column": {
+                  "6": [
+                    [
+                      2,
+                      2
+                    ]
+                  ]
+                },
+                "locator_preview_truncated": false,
+                "original_unit": "mN/m",
+                "unit": "mN/m",
+                "mean": "52.0",
+                "min": "52.0",
+                "max": "52.0",
+                "count": 1,
+                "excluded_rows": [],
+                "non_numeric_values": [],
+                "value": "52.0",
+                "conditions": {},
+                "issues": []
+              }
+            ]
+          ]
+        },
+        {
+          "parameter": "Viscosity",
+          "key": "viscosity",
+          "unit": "mPa.s",
+          "difference": "-40",
+          "percent_difference": "-8.333333333333333333333333333",
+          "difference_unit": "mPa.s",
+          "status": "Compared",
+          "notes": [],
+          "complaint": {
+            "source_id": "1d836854-8b5a-47a3-bda9-0118e419b2a2",
+            "name": "SYN-QC-complaint.csv",
+            "sha256": "6c4ef3d4e44e5a65888c6cfd0bb8666a0d46c0650ce014acf8215632aa657fc4",
+            "sheet": "CSV",
+            "batch": "SYN-P8815-261125-A",
+            "locators": [
+              {
+                "row": 2,
+                "column": 5
+              }
+            ],
+            "cell_count": 1,
+            "row_ranges_by_column": {
+              "5": [
+                [
+                  2,
+                  2
+                ]
+              ]
+            },
+            "locator_preview_truncated": false,
+            "original_unit": "mPa.s",
+            "unit": "mPa.s",
+            "mean": "440",
+            "min": "440",
+            "max": "440",
+            "count": 1,
+            "excluded_rows": [],
+            "non_numeric_values": [],
+            "value": "440",
+            "conditions": {},
+            "issues": []
+          },
+          "reference": {
+            "source_id": "ce29db64-7fef-460b-bd30-0ad4893e5abc",
+            "name": "SYN-QC-reference.csv",
+            "sha256": "763aebc9b572c801aa0288107f9daf3ba39ce0e770902824f1dffbe1355c6cf1",
+            "sheet": "CSV",
+            "batch": "SYN-P8815-261126-B",
+            "locators": [
+              {
+                "row": 2,
+                "column": 5
+              }
+            ],
+            "cell_count": 1,
+            "row_ranges_by_column": {
+              "5": [
+                [
+                  2,
+                  2
+                ]
+              ]
+            },
+            "locator_preview_truncated": false,
+            "original_unit": "mPa.s",
+            "unit": "mPa.s",
+            "mean": "480",
+            "min": "480",
+            "max": "480",
+            "count": 1,
+            "excluded_rows": [],
+            "non_numeric_values": [],
+            "value": "480",
+            "conditions": {},
+            "issues": []
+          },
+          "source_candidates": [
+            [
+              {
+                "source_id": "1d836854-8b5a-47a3-bda9-0118e419b2a2",
+                "name": "SYN-QC-complaint.csv",
+                "sha256": "6c4ef3d4e44e5a65888c6cfd0bb8666a0d46c0650ce014acf8215632aa657fc4",
+                "sheet": "CSV",
+                "batch": "SYN-P8815-261125-A",
+                "locators": [
+                  {
+                    "row": 2,
+                    "column": 5
+                  }
+                ],
+                "cell_count": 1,
+                "row_ranges_by_column": {
+                  "5": [
+                    [
+                      2,
+                      2
+                    ]
+                  ]
+                },
+                "locator_preview_truncated": false,
+                "original_unit": "mPa.s",
+                "unit": "mPa.s",
+                "mean": "440",
+                "min": "440",
+                "max": "440",
+                "count": 1,
+                "excluded_rows": [],
+                "non_numeric_values": [],
+                "value": "440",
+                "conditions": {},
+                "issues": []
+              }
+            ],
+            [
+              {
+                "source_id": "ce29db64-7fef-460b-bd30-0ad4893e5abc",
+                "name": "SYN-QC-reference.csv",
+                "sha256": "763aebc9b572c801aa0288107f9daf3ba39ce0e770902824f1dffbe1355c6cf1",
+                "sheet": "CSV",
+                "batch": "SYN-P8815-261126-B",
+                "locators": [
+                  {
+                    "row": 2,
+                    "column": 5
+                  }
+                ],
+                "cell_count": 1,
+                "row_ranges_by_column": {
+                  "5": [
+                    [
+                      2,
+                      2
+                    ]
+                  ]
+                },
+                "locator_preview_truncated": false,
+                "original_unit": "mPa.s",
+                "unit": "mPa.s",
+                "mean": "480",
+                "min": "480",
+                "max": "480",
+                "count": 1,
+                "excluded_rows": [],
+                "non_numeric_values": [],
+                "value": "480",
+                "conditions": {},
+                "issues": []
+              }
+            ]
+          ]
+        },
+        {
+          "parameter": "VOC",
+          "key": "voc",
+          "unit": "ppm",
+          "difference": "5",
+          "percent_difference": "3.225806451612903225806451613",
+          "difference_unit": "ppm",
+          "status": "Compared",
+          "notes": [],
+          "complaint": {
+            "source_id": "1d836854-8b5a-47a3-bda9-0118e419b2a2",
+            "name": "SYN-QC-complaint.csv",
+            "sha256": "6c4ef3d4e44e5a65888c6cfd0bb8666a0d46c0650ce014acf8215632aa657fc4",
+            "sheet": "CSV",
+            "batch": "SYN-P8815-261125-A",
+            "locators": [
+              {
+                "row": 2,
+                "column": 7
+              }
+            ],
+            "cell_count": 1,
+            "row_ranges_by_column": {
+              "7": [
+                [
+                  2,
+                  2
+                ]
+              ]
+            },
+            "locator_preview_truncated": false,
+            "original_unit": "ppm",
+            "unit": "ppm",
+            "mean": "160",
+            "min": "160",
+            "max": "160",
+            "count": 1,
+            "excluded_rows": [],
+            "non_numeric_values": [],
+            "value": "160",
+            "conditions": {},
+            "issues": []
+          },
+          "reference": {
+            "source_id": "ce29db64-7fef-460b-bd30-0ad4893e5abc",
+            "name": "SYN-QC-reference.csv",
+            "sha256": "763aebc9b572c801aa0288107f9daf3ba39ce0e770902824f1dffbe1355c6cf1",
+            "sheet": "CSV",
+            "batch": "SYN-P8815-261126-B",
+            "locators": [
+              {
+                "row": 2,
+                "column": 7
+              }
+            ],
+            "cell_count": 1,
+            "row_ranges_by_column": {
+              "7": [
+                [
+                  2,
+                  2
+                ]
+              ]
+            },
+            "locator_preview_truncated": false,
+            "original_unit": "ppm",
+            "unit": "ppm",
+            "mean": "155",
+            "min": "155",
+            "max": "155",
+            "count": 1,
+            "excluded_rows": [],
+            "non_numeric_values": [],
+            "value": "155",
+            "conditions": {},
+            "issues": []
+          },
+          "source_candidates": [
+            [
+              {
+                "source_id": "1d836854-8b5a-47a3-bda9-0118e419b2a2",
+                "name": "SYN-QC-complaint.csv",
+                "sha256": "6c4ef3d4e44e5a65888c6cfd0bb8666a0d46c0650ce014acf8215632aa657fc4",
+                "sheet": "CSV",
+                "batch": "SYN-P8815-261125-A",
+                "locators": [
+                  {
+                    "row": 2,
+                    "column": 7
+                  }
+                ],
+                "cell_count": 1,
+                "row_ranges_by_column": {
+                  "7": [
+                    [
+                      2,
+                      2
+                    ]
+                  ]
+                },
+                "locator_preview_truncated": false,
+                "original_unit": "ppm",
+                "unit": "ppm",
+                "mean": "160",
+                "min": "160",
+                "max": "160",
+                "count": 1,
+                "excluded_rows": [],
+                "non_numeric_values": [],
+                "value": "160",
+                "conditions": {},
+                "issues": []
+              }
+            ],
+            [
+              {
+                "source_id": "ce29db64-7fef-460b-bd30-0ad4893e5abc",
+                "name": "SYN-QC-reference.csv",
+                "sha256": "763aebc9b572c801aa0288107f9daf3ba39ce0e770902824f1dffbe1355c6cf1",
+                "sheet": "CSV",
+                "batch": "SYN-P8815-261126-B",
+                "locators": [
+                  {
+                    "row": 2,
+                    "column": 7
+                  }
+                ],
+                "cell_count": 1,
+                "row_ranges_by_column": {
+                  "7": [
+                    [
+                      2,
+                      2
+                    ]
+                  ]
+                },
+                "locator_preview_truncated": false,
+                "original_unit": "ppm",
+                "unit": "ppm",
+                "mean": "155",
+                "min": "155",
+                "max": "155",
+                "count": 1,
+                "excluded_rows": [],
+                "non_numeric_values": [],
+                "value": "155",
+                "conditions": {},
+                "issues": []
+              }
+            ]
+          ]
+        }
+      ],
+      "comparison_key": "4137fb738856b26a555804919e68b90b8f0a0b1d8f1bd3e91a1a6637929ca0c2"
+    }
+  ],
+  "approvedCommunicationContext": "52f11eeb-e385-43c8-a874-2f96da9ae86b 2026-11-30T04:30:00+00:00 Statement, not independently verified: SYNTHETIC TEST ONLY. We plan a paper-coating trial with SYN-P8815-261125-A. Please confirm the dry/wet binder recipe basis.\nc4bc5b50-1824-44e1-88bc-ec0967b543fa 2026-12-02T03:00:00+00:00 Statement, not independently verified: SYNTHETIC TEST ONLY: Customer paper-coating trial using APCOTEX P 8815, batch SYN-P8815-261125-A, gave weak dry-pick/bond performance and coating dusting. Customer requests joint testing and RCA/CAPA before using the remaining material. 23 MT supplied; 2 MT used in trial and 21 MT held. No personal injury reported.",
+  "rcaAssessment": {
+    "status": "Probable cause identified",
+    "probable_cause": "For this SYNTHETIC — TEST ONLY case, the leading probable explanation is insufficient dry binder dose in the application trial: a recipe recorded as 12 wet parts at about 50% solids supplied 6 dry parts per 100 dry pigment instead of the fictional approved 12 dry parts. Controlled crossover results show both batches failed at 6 dry parts and passed at 12 dry parts, supporting recipe basis/dose rather than a batch-specific cause for the tested bench results. This remains a probable explanation, not a formally validated or approved root cause, and production confirmation is outstanding.",
+    "supporting_findings": [
+      "The approved fictional recipe specifies 12 dry binder parts per 100 dry pigment; the customer trial recipe export shows 12 wet parts at about 50% solids, equivalent to 6 dry parts, and lacks an independent review field. (afbf7e3b-a0a9-4c3e-80a1-fdfc62550f3b; d047bd5d-db18-4ff4-9888-489e1cb45233)",
+      "At 6 dry parts, batch A bond results were 208, 211, and 214 N/m and batch B results were 216, 220, and 224 N/m; dusting was observed in all three replicates for each batch. (afbf7e3b-a0a9-4c3e-80a1-fdfc62550f3b)",
+      "At 12 dry parts, batch A results were 338, 342, and 340 N/m and batch B results were 348, 352, and 350 N/m; no dusting was observed in any replicate. All met the supplied fictional criterion of at least 300 N/m and no visible dusting. (afbf7e3b-a0a9-4c3e-80a1-fdfc62550f3b)",
+      "Batch QC comparisons show A versus reference B: pH 6.20 vs 6.25, NVM 49.8% vs 49.9%, viscosity 440 vs 480 mPa.s, surface tension 51.5 vs 52.0 mN/m, VOC 160 vs 155 ppm, and particle size 154 vs 156 nm. These are comparative values, not an independent specification assessment. (1d836854-8b5a-47a3-bda9-0118e419b2a2; ce29db64-7fef-460b-bd30-0ad4893e5abc)",
+      "The reviewed test record reports no manufacturing temperature excursion, off-spec release, or faulty instrument, and says release QC does not cover customer recipe setup/application. (afbf7e3b-a0a9-4c3e-80a1-fdfc62550f3b)"
+    ],
+    "evidence_refs": [
+      "afbf7e3b-a0a9-4c3e-80a1-fdfc62550f3b",
+      "d047bd5d-db18-4ff4-9888-489e1cb45233",
+      "1d836854-8b5a-47a3-bda9-0118e419b2a2",
+      "ce29db64-7fef-460b-bd30-0ad4893e5abc"
+    ],
+    "confidence": "Medium",
+    "confidence_basis": "The recipe discrepancy is directly documented in the fictional evidence, and the controlled crossover changes dry binder dose while holding the listed trial factors constant; both batches show the same direction of result across three fresh replicates per cell. Confidence is moderated because these are explicitly fictional bench-trial observations, production repeat and subsequent supplies are outstanding, and the evidence limits inference to the tested conditions.",
+    "missing_evidence": [
+      "A documented repeat under customer production conditions and evidence that corrected recipe settings were actually used.",
+      "Results from the proposed three subsequent supplies and effectiveness check.",
+      "Confirmation of customer feedback and any remaining-material disposition.",
+      "Formal human review/approval of the RCA and confirmation that no other relevant pre-trial controls existed."
+    ]
+  },
+  "version": 10
+}

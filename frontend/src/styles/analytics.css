@@ -1,0 +1,152 @@
+.analytics-grid {
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+}
+.analytics-bars,
+.pareto-labels {
+  list-style: none;
+  padding-left: 0;
+  margin: 0;
+}
+.analytics-bars {
+  gap: 14px;
+}
+.analytics-bars .bar-label > span {
+  overflow-wrap: anywhere;
+}
+.analytics-bars .bar-label strong {
+  white-space: nowrap;
+}
+.analytics-track {
+  display: block;
+  height: 8px;
+  background: #edf2f7;
+  border-radius: 8px;
+  overflow: hidden;
+}
+.analytics-track > span {
+  display: block;
+  height: 100%;
+  background: #1764b0;
+  border-radius: inherit;
+}
+.analytics-bar-button {
+  display: block;
+  width: 100%;
+  padding: 5px;
+  background: transparent;
+  border: 0;
+  border-radius: 5px;
+  text-align: left;
+  cursor: pointer;
+}
+.analytics-bar-button:hover {
+  background: #edf4fb;
+}
+.analytics-legend {
+  justify-content: flex-start;
+  flex-wrap: wrap;
+  margin-bottom: 10px;
+}
+.pareto-count-key,
+.pareto-bar {
+  background: #8cbce6;
+}
+.pareto-share-key {
+  background: #116e68;
+}
+.pareto-scroll {
+  overflow-x: auto;
+  padding: 8px 0;
+}
+.pareto-plot {
+  display: flex;
+  align-items: stretch;
+  position: relative;
+  height: 135px;
+  border-bottom: 1px solid var(--border);
+  margin-bottom: 10px;
+}
+.pareto-column {
+  flex: 1;
+  display: flex;
+  align-items: flex-end;
+  justify-content: center;
+}
+.pareto-bar {
+  width: min(44px, 55%);
+  border-radius: 5px 5px 0 0;
+}
+.pareto-plot svg {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  overflow: visible;
+}
+.pareto-plot polyline {
+  fill: none;
+  stroke: #116e68;
+  stroke-width: 2;
+  vector-effect: non-scaling-stroke;
+}
+.pareto-dot {
+  position: absolute;
+  width: 8px;
+  height: 8px;
+  transform: translate(-50%, 50%);
+  background: #116e68;
+  border: 1px solid white;
+  border-radius: 50%;
+}
+.pareto-labels {
+  display: flex;
+  text-align: center;
+  font-size: 0.72rem;
+}
+.pareto-labels li {
+  flex: 1 1 0;
+  min-width: 0;
+  padding: 0 4px;
+  overflow-wrap: anywhere;
+}
+.pareto-labels li > * {
+  display: block;
+  margin-bottom: 3px;
+}
+.pareto-share {
+  color: #116e68;
+}
+.capa-totals {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 10px;
+  margin: 0 0 16px;
+}
+.capa-total {
+  padding: 10px;
+  background: #f0f5fa;
+  border-radius: 8px;
+}
+.capa-total.completed {
+  background: #ecf7f2;
+}
+.capa-total.overdue {
+  background: #fceeee;
+}
+.capa-total dt {
+  font-size: 0.77rem;
+}
+.capa-total dd {
+  margin: 4px 0 0;
+  font-size: 1.4rem;
+  font-weight: 650;
+}
+.capa-status-filter {
+  max-width: 200px;
+  margin-bottom: 12px;
+}
+.capa-table td:first-child {
+  min-width: 210px;
+  white-space: normal;
+  overflow-wrap: anywhere;
+}

@@ -1,0 +1,113 @@
+.page-heading {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 20px;
+  margin-bottom: 25px;
+}
+.page-heading p:last-child {
+  margin-bottom: 0;
+  font-size: 0.89rem;
+  max-width: 770px;
+}
+.heading-actions {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  flex-shrink: 0;
+}
+.button {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  border: 1px solid #dce5ee;
+  border-radius: 7px;
+  padding: 10px 15px;
+  background: white;
+  color: #284a69;
+  font-size: 0.85rem;
+  font-weight: 600;
+  line-height: 1.5;
+  white-space: normal;
+  text-align: center;
+  min-height: 41px;
+}
+.button:hover:not(:disabled) {
+  background: #f2f7fb;
+  border-color: #b6ccdd;
+}
+.button.primary {
+  background: var(--teal-bright);
+  color: #073d47;
+  border-color: var(--teal-bright);
+}
+.button.primary:hover:not(:disabled) {
+  background: #0fa3a4;
+  border-color: #0fa3a4;
+  color: #fff;
+}
+.button.compact {
+  font-size: 0.78rem;
+  min-height: 34px;
+  padding: 6px 10px;
+}
+.button-row,
+.file-actions {
+  display: flex;
+  gap: 10px;
+  align-items: center;
+  flex-wrap: wrap;
+}
+.icon-button {
+  border: 0;
+  background: transparent;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  padding: 8px;
+  color: #6a8197;
+  border-radius: 6px;
+}
+.icon-button:hover {
+  background: #edf4fb;
+}
+.mobile-menu {
+  display: none;
+}
+.badge {
+  font-size: 0.72rem;
+  font-weight: 600;
+  background: #f0f3f7;
+  color: #62758a;
+  border-radius: 5px;
+  padding: 4px 8px;
+  display: inline-flex;
+  align-items: center;
+  line-height: 1.4;
+  white-space: nowrap;
+}
+.badge.blue,
+.metric-icon.blue {
+  background: #eaf2fc;
+  color: #2867ad;
+}
+.badge.teal,
+.badge.green,
+.metric-icon.teal {
+  background: #e4f5f1;
+  color: #187c67;
+}
+.badge.amber,
+.metric-icon.amber {
+  background: #fff3df;
+  color: #946022;
+}
+.badge.red {
+  background: #fceeee;
+  color: #b54444;
+}
+.metric-icon.purple {
+  background: #f0edfb;
+  color: #7d60b4;
+}

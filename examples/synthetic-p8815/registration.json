@@ -1,0 +1,15 @@
+{
+  "id": "SYN-P8815-2026-001",
+  "site": "Taloja",
+  "customer": "SYNTHETIC Paperboard Trials Ltd",
+  "product": "APCOTEX P 8815",
+  "date": "2026-12-02",
+  "batch": "SYN-P8815-261125-A",
+  "quantity": "23000",
+  "receivedBy": "SYN Quality Officer",
+  "category": "Application performance",
+  "severity": "Medium",
+  "statement": "SYNTHETIC TEST ONLY: Customer paper-coating trial using APCOTEX P 8815, batch SYN-P8815-261125-A, gave weak dry-pick/bond performance and coating dusting. Customer requests joint testing and RCA/CAPA before using the remaining material. 23 MT supplied; 2 MT used in trial and 21 MT held. No personal injury reported.",
+  "other": "SYNTHETIC proposed action owners/dates supplied for planning: Customer Process Engineer correct recipe by 2026-12-04; Apcotex Technical Service repeat application trial by 2026-12-05; Quality Manager introduce recipe verification/change-control by 2026-12-07. Effectiveness: three subsequent supplies, recipe independently checked at 12 dry binder parts per 100 dry pigment, three replicate bond results each >=300 N/m; record customer feedback. These are fictional test criteria, not Apcotex specifications.",
+  "notes": "SYNTHETIC \u2014 TEST ONLY. All names, results and events are invented. Current findings must be reviewed; no cause is prevalidated."
+}

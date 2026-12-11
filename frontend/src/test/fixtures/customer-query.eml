@@ -1,0 +1,21 @@
+From: Example Purchasing <purchasing@example.invalid>
+To: Apcotex Quality <quality@example.invalid>
+Cc: sales@example.invalid
+Subject: PO-1048 batch allocation query
+Date: Wed, 18 Nov 2026 09:30:00 +0530
+Message-ID: <frontend-fixture-order-1048@example.invalid>
+MIME-Version: 1.0
+Content-Type: multipart/mixed; boundary="apcotex-example"
+
+--apcotex-example
+Content-Type: text/plain; charset=utf-8
+
+Please confirm the batch allocation for PO-1048 before dispatch.
+This is synthetic test correspondence for the frontend prototype.
+
+--apcotex-example
+Content-Type: text/plain
+Content-Disposition: attachment; filename="order-reference.txt"
+
+Synthetic order PO-1048. No production customer information.
+--apcotex-example--

@@ -1,0 +1,7 @@
+{
+  "classification": "SYNTHETIC \u2014 TEST ONLY. All names, results and events are invented.",
+  "primary_reference": "7. QC analytics and RCA Use case\\Taloja plant Data\\P-8815 data\\P 8815 complaint data for AI Updated.xlsx",
+  "primary_sha256": "36bcdec303591af70fead7a5949ce27214529fadbf8aa64d1dd4f894866b7515",
+  "copied_content": "Sheet names, field labels, sensor tags and reference specification text only; no original customer results reused.",
+  "limitations": "Synthetic bench criteria, recipe, results and action targets are invented; not Apcotex-approved technical specifications. Original P-8815 case remains unresolved."
+}
