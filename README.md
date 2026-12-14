@@ -25,7 +25,7 @@ Quality Officers prepare investigations and RCA/CAPA drafts. Quality Managers re
 
 ## Screenshots and demo
 
-No sanitized application screenshots are committed. The [original HTML mockup](Apcotex_RCA_CAPA_Interactive_Mockup_v9.html) is a design reference, not the deployed application. Use the [synthetic test guide](examples/synthetic-p8815/QUALITY-OFFICER-TEST-GUIDE.md) for sample investigation material.
+No sanitized application screenshots are committed. Use the [synthetic test guide](examples/synthetic-p8815/QUALITY-OFFICER-TEST-GUIDE.md) for sample investigation material.
 
 Follow [Installation and setup](#installation-and-setup) and [Running the application](#running-the-application), then open <http://127.0.0.1:5173/login>. A fresh database has no default accounts or passwords.
 
@@ -82,7 +82,6 @@ Frontend versions are locked in `frontend/package-lock.json`. Backend packages a
 |   |-- .env.example
 |   |-- scripts/             # Optional local launchers and utilities
 |   `-- tests/
-|-- infra/                  # Existing optional local database/vector infrastructure
 |-- docs/                   # Technical and workflow documentation
 |-- examples/               # Synthetic test material
 `-- .github/workflows/      # Quality checks
@@ -113,7 +112,7 @@ if (!(Test-Path .env)) { Copy-Item .env.example .env }
 
 On macOS or Linux, run `python3 -m venv .venv`, `source .venv/bin/activate`, `python -m pip install -r requirements.txt`, and `cp -n .env.example .env` from `backend/`.
 
-Set `DATABASE_URL` in `backend/.env` to the running PostgreSQL instance using the existing `postgresql+psycopg://` format. Replace the example password and URL-encode special characters. The example uses `VECTOR_STORE=postgres`, so only PostgreSQL is required for the local vector store. Add your `OPENAI_API_KEY` privately if you need AI features. You can use [the existing optional infrastructure setup](infra/README.md) to run PostgreSQL or Qdrant.
+Set `DATABASE_URL` in `backend/.env` to the running PostgreSQL instance using the existing `postgresql+psycopg://` format. Replace the example password and URL-encode special characters. The example uses `VECTOR_STORE=postgres`, so only PostgreSQL is required for the local vector store. If you run Qdrant separately, set `VECTOR_STORE=qdrant` and point `QDRANT_URL` to that instance. Add your `OPENAI_API_KEY` privately if you need AI features.
 
 If PostgreSQL is running and you still need a local application database, connect with `psql -U postgres -d postgres` (or use your PostgreSQL administrator account), then run:
 
@@ -163,6 +162,7 @@ npm ci
 | Setting                                    | Purpose                                     | Configuration                                                        |
 | ------------------------------------------ | ------------------------------------------- | -------------------------------------------------------------------- |
 | `APP_ENV`                                  | Session cookie security                     | Use `development` for local HTTP; Secure cookies outside development |
+| `RUN_WORKER_WITH_API`                      | API-managed background worker               | Set `true` for the two-terminal setup                                |
 | `DATABASE_URL`                             | SQLAlchemy PostgreSQL destination           | Set in `backend/.env` or the process environment                     |
 | `CORS_ORIGINS`                             | Allowed browser origins and mutation checks | JSON array; include the exact browser origin for LAN use             |
 | `VITE_API_BASE_URL`                        | Public JSON API prefix                      | Keep `/api/v1` for the frontend proxy and file/report routes         |
@@ -178,28 +178,27 @@ See [backend example](backend/.env.example) and [frontend example](frontend/.env
 
 ## Running the application
 
-Start PostgreSQL and complete [Installation and setup](#installation-and-setup) first. Open three PowerShell terminals at the repository root.
+Start PostgreSQL and complete [Installation and setup](#installation-and-setup) first. If you use Qdrant, start your local Qdrant service as well. Add this setting to `backend/.env` to run the API and worker together:
 
-### Terminal 1 ? Backend API
+```dotenv
+RUN_WORKER_WITH_API=true
+```
+
+Open two PowerShell terminals at the repository root.
+
+### Terminal 1 ? Backend API and worker
 
 ```powershell
 cd backend
 .\.venv\Scripts\python.exe -m alembic upgrade head
-.\.venv\Scripts\python.exe -m uvicorn app.main:app --host 0.0.0.0 --port 8000
+.\.venv\Scripts\python.exe -m uvicorn app.main:app --host 0.0.0.0 --port 8000 --workers 1
 ```
 
 Run the Alembic upgrade on first setup and after pulling new migrations. Start Uvicorn once the upgrade succeeds.
 
-### Terminal 2 ? Background worker
+Uvicorn starts the background worker for file parsing and historical indexing. Press **Ctrl+C** to stop both. Run with one Uvicorn process and keep `--reload` off for this setup. For a separately managed worker, set `RUN_WORKER_WITH_API=false` and run `python -m app.modules.knowledge.worker` from `backend/` using the backend virtual environment.
 
-```powershell
-cd backend
-.\.venv\Scripts\python.exe -m app.modules.knowledge.worker
-```
-
-The worker handles file parsing and historical indexing.
-
-### Terminal 3 ? Frontend
+### Terminal 2 ? Frontend
 
 ```powershell
 cd frontend

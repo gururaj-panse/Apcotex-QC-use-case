@@ -49,6 +49,8 @@ def main():
     try:
         addresses = network_addresses()
         env = server_environment(config, addresses)
+        # This launcher starts its own worker below.
+        env["RUN_WORKER_WITH_API"] = "false"
         migrate(env)
         children.append(
             subprocess.Popen(

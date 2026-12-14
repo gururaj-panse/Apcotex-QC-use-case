@@ -14,11 +14,15 @@ import openpyxl
 
 ROOT = Path(__file__).resolve().parents[2]
 OUT = ROOT / "examples" / "synthetic-p8815"
+REFERENCE_ROOT = Path("7. QC analytics and RCA Use case")
 SOURCE = (
     ROOT
-    / "7. QC analytics and RCA Use case/Taloja plant Data/P-8815 data"
+    / REFERENCE_ROOT
+    / "Taloja plant Data/P-8815 data"
     / "P 8815 complaint data for AI Updated.xlsx"
 )
+if not SOURCE.is_file():
+    SOURCE = ROOT / "unwanted" / SOURCE.relative_to(ROOT)
 CUSTOMER = "SYNTHETIC Paperboard Trials Ltd"
 BATCH = "SYN-P8815-261125-A"
 REFERENCE = "SYN-P8815-261126-B"

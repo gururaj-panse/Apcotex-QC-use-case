@@ -16,6 +16,5 @@ stays in core/db. Alembic owns schema revisions; application startup never mutat
 schemas using create_all.
 
 Runtime files and external data are ignored by Git. Backups must include PostgreSQL,
-STORAGE_ROOT and Qdrant storage. Local Compose binds services to loopback; production
-requires HTTPS, restricted networking, ingress throttling, secrets management,
-monitoring, retention and recovery procedures. No deployment has been performed.
+`STORAGE_ROOT`, and Qdrant storage if Qdrant is selected. Local setup uses an existing
+PostgreSQL service and can use a separate local Qdrant instance.

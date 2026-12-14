@@ -2,8 +2,10 @@
 
 import argparse
 import logging
-import time
+import os
+import sys
 from datetime import timedelta
+from threading import Event, Thread
 
 from sqlalchemy import and_, or_, select
 
@@ -96,14 +98,25 @@ def run_one():
 def main():
     parser = argparse.ArgumentParser()
     parser.add_argument("--drain", action="store_true")
+    parser.add_argument("--exit-on-stdin-close", action="store_true")
     args = parser.parse_args()
     logging.basicConfig(level=logging.INFO)
-    while True:
+    stop = Event()
+    if args.exit_on_stdin_close:
+        # The API holds the write end. EOF also stops polling if the API exits unexpectedly.
+        def watch_parent():
+            try:
+                os.read(sys.stdin.fileno(), 1)
+            finally:
+                stop.set()
+
+        Thread(target=watch_parent, daemon=True).start()
+    while not stop.is_set():
         worked = run_one()
         if not worked:
             if args.drain:
                 break
-            time.sleep(3)
+            stop.wait(3)
 
 
 if __name__ == "__main__":

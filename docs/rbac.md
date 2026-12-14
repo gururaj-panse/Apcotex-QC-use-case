@@ -1,7 +1,7 @@
 # Authentication and authorization design
 
-Current verification: see [verification record](verification.md). Authentication remains
-unchanged; complaint and RAG APIs now enforce the same role permissions.
+See [Testing](../README.md#testing) for verification commands. Complaint and RAG APIs enforce
+the same role permissions as the main application.
 
 The authoritative role matrix is `backend/app/modules/auth/permissions.py`. `/auth/me`
 returns the current database user's role and permissions; frontend routing and navigation

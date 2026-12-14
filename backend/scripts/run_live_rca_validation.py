@@ -36,6 +36,7 @@ def main():
         QDRANT_COLLECTION_PREFIX="apcotex_live_" + directory.name.replace("-", "_"),
         LOG_LEVEL="WARNING",
         APP_ENV="test",
+        RUN_WORKER_WITH_API="false",
         PYTHONPATH=str(ROOT / "backend"),
     )
     try:

@@ -17,6 +17,7 @@ playwright-report/
 test-results/
 artifacts/
 outputs/
+/unwanted/
 
 # Local credentials and private keys
 .aws/

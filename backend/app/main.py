@@ -14,10 +14,11 @@ from app.modules.cases.files_api import router as files_router
 from app.modules.cases.reports import router as reports_router
 from app.modules.cases.router import router as cases_router
 from app.modules.knowledge.api import router as knowledge_router
+from app.modules.knowledge.worker_process import lifespan
 
 configure_logging(settings.log_level)
 logger = logging.getLogger("apcotex.http")
-app = FastAPI(title="Apcotex Complaint Platform", version="0.1.0")
+app = FastAPI(title="Apcotex Complaint Platform", version="0.1.0", lifespan=lifespan)
 app.add_middleware(
     CORSMiddleware,
     allow_origins=settings.cors_origins,

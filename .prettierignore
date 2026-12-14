@@ -1,6 +1,7 @@
 node_modules
 dist
 coverage
+unwanted/
 .venv
 package-lock.json
 uv.lock
