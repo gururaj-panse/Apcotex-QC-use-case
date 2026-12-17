@@ -18,6 +18,7 @@ test-results/
 artifacts/
 outputs/
 /unwanted/
+/unwanted/testing-complaints/
 
 # Local credentials and private keys
 .aws/

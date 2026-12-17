@@ -1,6 +1,6 @@
-import { useEffect, useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import { Link, useBeforeUnload, useParams } from 'react-router-dom';
-import { ChevronLeft, CheckCircle2, Save } from 'lucide-react';
+import { ChevronLeft, ChevronRight, CheckCircle2, Save } from 'lucide-react';
 import { useWorkspace } from '../../app/WorkspaceProvider';
 import { Badge, PageHeader, Panel, StatusBadge } from '../../components/ui';
 import {
@@ -40,6 +40,9 @@ export function InvestigationPage({ reviewOnly = false }: { reviewOnly?: boolean
   const { can } = useAuth();
   const canViewReport = can('reports');
   const [tab, setTab] = useState(reviewOnly ? 4 : 0);
+  const sectionNavigation = useRef<HTMLElement>(null);
+  const visibleTabs = tabs.filter((_label, i) => (reviewOnly ? i !== 1 : i !== 4));
+  const nextSection = visibleTabs[visibleTabs.indexOf(tabs[tab]) + 1];
   const [draft, setDraft] = useState<Complaint | null>(null);
   const [saving, setSaving] = useState(false);
   const [processing, setProcessing] = useState(false);
@@ -191,21 +194,19 @@ export function InvestigationPage({ reviewOnly = false }: { reviewOnly?: boolean
               : 'Historical eligibility pending'}
           </Badge>
         </div>
-        <nav className="case-tabs" aria-label="Investigation sections">
-          {tabs
-            .filter((_label, i) => (reviewOnly ? i !== 1 : i !== 4))
-            .map((label) => (
-              <button
-                className={tab === tabs.indexOf(label) ? 'active' : ''}
-                key={label}
-                disabled={saving || processing || (dirty && tab !== tabs.indexOf(label))}
-                onClick={() => setTab(tabs.indexOf(label))}
-                aria-current={tab === tabs.indexOf(label) ? 'page' : undefined}
-              >
-                {label === 'Report & history' && !canViewReport ? 'Submission & history' : label}
-                {label === 'Evidence' && <span>{c.evidence.length}</span>}
-              </button>
-            ))}
+        <nav ref={sectionNavigation} className="case-tabs" aria-label="Investigation sections">
+          {visibleTabs.map((label) => (
+            <button
+              className={tab === tabs.indexOf(label) ? 'active' : ''}
+              key={label}
+              disabled={saving || processing || (dirty && tab !== tabs.indexOf(label))}
+              onClick={() => setTab(tabs.indexOf(label))}
+              aria-current={tab === tabs.indexOf(label) ? 'page' : undefined}
+            >
+              {label === 'Report & history' && !canViewReport ? 'Submission & history' : label}
+              {label === 'Evidence' && <span>{c.evidence.length}</span>}
+            </button>
+          ))}
         </nav>
       </div>
       <fieldset className="investigation-section-editor" disabled={saving || processing}>
@@ -302,6 +303,23 @@ export function InvestigationPage({ reviewOnly = false }: { reviewOnly?: boolean
                 ? 'Saving…'
                 : `Save ${['summary', 'evidence', 'RCA', 'CAPA', '', 'effectiveness'][tab]}`}
             </button>
+            {nextSection && (
+              <button
+                type="button"
+                className="button"
+                disabled={dirty || saving || processing}
+                onClick={() => {
+                  setTab(tabs.indexOf(nextSection));
+                  sectionNavigation.current?.scrollIntoView?.({
+                    behavior: 'smooth',
+                    block: 'start',
+                  });
+                }}
+              >
+                Next section
+                <ChevronRight size={17} />
+              </button>
+            )}
             {submissionReady && (
               <button
                 className="button"

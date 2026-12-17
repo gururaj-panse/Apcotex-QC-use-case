@@ -6,6 +6,11 @@ const sectionNames: Record<string, string> = {
   reviewed_evidence: 'Supporting evidence',
   communication_context: 'Customer communication',
 };
+const matchLabels: Record<string, string> = {
+  customer: 'Same customer',
+  product: 'Same product',
+  category: 'Same complaint category',
+};
 
 function label(value: unknown, fallback: string) {
   return typeof value === 'string' && value.trim() ? value.trim() : fallback;
@@ -19,6 +24,7 @@ export function HistoricalEvidenceCard({ source }: { source: Record<string, unkn
       ? `${(Math.max(0, Math.min(1, source.score)) * 100).toFixed(1)}%`
       : null;
   const testApproval = source.historical_test_approval === true;
+  const matchLabel = matchLabels[String(source.match_basis)];
   const originalText = label(source.text, 'No excerpt available.');
   // The prefix remains in retrieval/model context. Remove only our known annotation
   // from the reader-facing excerpt and show its provenance in Source details instead.
@@ -37,9 +43,14 @@ export function HistoricalEvidenceCard({ source }: { source: Record<string, unkn
         <h3>{label(source.customer, 'Customer not recorded')}</h3>
         <span
           className="badge blue historical-similarity"
-          title="Cosine retrieval score × 100; negative scores display as 0%. Measures text similarity, not root-cause confidence or probability."
+          title={
+            matchLabel
+              ? undefined
+              : 'Cosine retrieval score × 100; negative scores display as 0%. Measures text similarity, not root-cause confidence or probability.'
+          }
         >
-          {similarity ? `Semantic similarity ${similarity}` : 'Similarity unavailable'}
+          {matchLabel ??
+            (similarity ? `Semantic similarity ${similarity}` : 'Similarity unavailable')}
         </span>
       </div>
       <p className="historical-evidence-batch">
@@ -48,6 +59,9 @@ export function HistoricalEvidenceCard({ source }: { source: Record<string, unkn
       <p className="small muted">
         {label(source.product, 'Product not recorded')} ·{' '}
         {label(source.plant, 'Plant not recorded')}
+        {source.match_basis === 'category' && (
+          <> · {label(source.category, 'Category not recorded')}</>
+        )}
       </p>
       <h4>{sectionNames[String(source.section)] ?? 'Historical excerpt'}</h4>
       <p className="preserve-lines">{excerpt}</p>

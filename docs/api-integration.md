@@ -14,7 +14,7 @@ mutations require a permitted Origin and X-Requested-With: Apcotex.
 | GET /sources/{id}                       | Officer or Manager parsed tables/text, locators and warnings                                               |
 | POST /communications/import?plant=Valia | Officer Communications; repeated multipart `files`, optional `customer` and `batch` for the import          |
 | PUT /communications/{id}                | Officer Communications; association/review metadata only                                                   |
-| POST /complaints/{id}/retrieve          | Officer Investigations; mandatory plant plus optional filters                                              |
+| POST /complaints/{id}/retrieve          | Officer Investigations, optional basis, plant scope and filters                                              |
 | POST /complaints/{id}/generate/rca      | Officer Investigations; real retrieval/OpenAI integration                                                  |
 | POST /complaints/{id}/generate/capa     | Officer Investigations; separate structured OpenAI call                                                    |
 | POST /complaints/{id}/compare           | Officer Investigations; attached same-plant Decimal calculations                                           |
@@ -37,7 +37,10 @@ localStorage records automatically and never falls back to browser fixtures.
 
 Generation requires `expected_version`. Generation and retrieval accept optional `filters`
 (customer, product, batch and status) and `plant_scope` (`Valia`, `Taloja` or `both`).
-Without `plant_scope`, the complaint's plant is used. Review request: expected_version, action and
+Without `plant_scope`, the complaint's plant is used. Manual retrieval accepts `basis`
+with values `semantic` (default), `customer`, `product`, or `category`. The field-based
+modes use the current complaint's saved value and return a `match_basis` rather than a
+cosine score. For a review request, provide expected_version, action and
 optional comment/attest/chosen_source_id. Numeric requests select source IDs, exact
 sheets, zero-based column, one-based row range and confirmed unit. See live OpenAPI
 for validated schemas; architecture/source findings are in rag-pipeline.md.

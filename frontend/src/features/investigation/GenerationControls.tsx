@@ -12,6 +12,13 @@ import { HistoricalEvidenceCard } from './HistoricalEvidenceCard';
 import { SourceCoverage } from './SourceCoverage';
 
 const plantScopes = { both: 'both plants', Valia: 'Valia', Taloja: 'Taloja' } as const;
+const retrievalBases = {
+  semantic: 'Semantic similarity',
+  customer: 'Customer',
+  product: 'Product',
+  category: 'Complaint category',
+} as const;
+type RetrievalBasis = keyof typeof retrievalBases;
 
 export function GenerationControls({
   c,
@@ -37,6 +44,7 @@ export function GenerationControls({
   const [message, setMessage] = useState('');
   const [sources, setSources] = useState<Record<string, unknown>[]>([]);
   const [coverage, setCoverage] = useState<ContextCoverage[]>([]);
+  const [basis, setBasis] = useState<RetrievalBasis>('semantic');
   const [filters, setFilters] = useState({ customer: '', product: '', batch: '', status: '' });
   const scopeLabel = plantScope ? plantScopes[plantScope] : c.site;
   const canRetrieve = task === 'rca' && (editable || role === 'Quality Officer');
@@ -60,12 +68,16 @@ export function GenerationControls({
       } else {
         const result = await apiRequest<Record<string, unknown>[]>(`/complaints/${c.id}/retrieve`, {
           method: 'POST',
-          body: JSON.stringify({ filters, plant_scope: scope }),
+          body: JSON.stringify({ filters, plant_scope: scope, basis }),
           signal: AbortSignal.timeout(120000),
         });
         setSources(result);
         setMessage(
-          `${result.length} approved historical excerpts retrieved from ${scope ? plantScopes[scope] : c.site}.`,
+          basis === 'semantic'
+            ? `${result.length} approved historical excerpts retrieved from ${scope ? plantScopes[scope] : c.site}.`
+            : result.length
+              ? `Showing ${result.length} matching historical complaints for ${c[basis]}.`
+              : `No eligible historical complaints found for ${c[basis] || retrievalBases[basis]} in ${scope ? plantScopes[scope] : c.site}.`,
         );
       }
     } catch (e) {
@@ -125,6 +137,26 @@ export function GenerationControls({
         </button>
         {task === 'rca' && (
           <select
+            aria-label="Retrieve by"
+            className="historical-retrieval-select"
+            disabled={busy || !canRetrieve || hasUnsavedChanges}
+            value={basis}
+            onChange={(event) => {
+              setBasis(event.target.value as RetrievalBasis);
+              setMessage('');
+              setSources([]);
+              setCoverage([]);
+            }}
+          >
+            {Object.entries(retrievalBases).map(([value, label]) => (
+              <option key={value} value={value}>
+                {label}
+              </option>
+            ))}
+          </select>
+        )}
+        {task === 'rca' && (
+          <select
             aria-label="Retrieve historical evidence"
             className="historical-retrieval-select"
             disabled={busy || !canRetrieve || hasUnsavedChanges}
@@ -172,7 +204,7 @@ export function GenerationControls({
         </p>
       )}
       <SourceCoverage entries={coverage} />
-      {sources.length > 0 && (
+      {sources.some((source) => typeof source.score === 'number') && (
         <p className="small muted">
           Semantic similarity compares each historical excerpt with this complaint. It does not
           measure RCA confidence or confirm the same root cause.

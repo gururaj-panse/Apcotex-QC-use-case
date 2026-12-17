@@ -350,8 +350,36 @@ it('keeps a failed section draft available for retry', async () => {
   expect(await screen.findByRole('alert')).toHaveTextContent('Connection unavailable');
   expect(screen.getByDisplayValue('Retain this draft')).toBeVisible();
   expect(screen.getByRole('button', { name: 'Save RCA' })).toBeEnabled();
+  expect(screen.getByRole('button', { name: 'Next section' })).toBeDisabled();
   fireEvent.click(screen.getByRole('button', { name: 'Save RCA' }));
   await waitFor(() => expect(screen.getByRole('button', { name: 'Save RCA' })).toBeDisabled());
+});
+
+it('enables Next section after saving and follows the visible section order', async () => {
+  render(<Harness initial={fixture()} />);
+  fireEvent.click(screen.getByRole('button', { name: 'RCA workbench' }));
+  fireEvent.change(screen.getByLabelText('Occurrence conclusion'), {
+    target: { value: 'Saved occurrence conclusion' },
+  });
+  expect(screen.getByRole('button', { name: 'Next section' })).toBeDisabled();
+  fireEvent.click(screen.getByRole('button', { name: 'Save RCA' }));
+  await waitFor(() => expect(screen.getByRole('button', { name: 'Next section' })).toBeEnabled());
+  fireEvent.click(screen.getByRole('button', { name: 'Next section' }));
+  expect(screen.getByRole('button', { name: 'CAPA & actions' })).toHaveAttribute(
+    'aria-current',
+    'page',
+  );
+  fireEvent.click(screen.getByRole('button', { name: 'Next section' }));
+  expect(screen.getByRole('button', { name: 'Effectiveness' })).toHaveAttribute(
+    'aria-current',
+    'page',
+  );
+  fireEvent.click(screen.getByRole('button', { name: 'Next section' }));
+  expect(screen.getByRole('button', { name: 'Submission & history' })).toHaveAttribute(
+    'aria-current',
+    'page',
+  );
+  expect(screen.queryByRole('button', { name: 'Next section' })).not.toBeInTheDocument();
 });
 
 it.each(['Awaiting approval', 'Approved'] as const)(

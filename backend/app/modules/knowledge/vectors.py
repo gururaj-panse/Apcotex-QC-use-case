@@ -4,11 +4,13 @@ import hashlib
 from uuid import NAMESPACE_URL, uuid5
 
 import httpx
+from sqlalchemy import select
 
 from app.core.config import settings
 from app.modules.cases.models import Complaint, SourceFile
 from app.modules.knowledge import local_vectors
 from app.modules.knowledge.llm import embed
+from app.modules.knowledge.parameters import normalized
 
 TEST_APPROVAL_MARKER = "TEST-ONLY HISTORICAL RETRIEVAL APPROVAL:"
 
@@ -211,6 +213,72 @@ def retrieve(db, text, plant_scope, filters=None, exclude_id=None):
             continue
         seen.add(key)
         results.append({"id": str(hit["id"]), "score": hit["score"], **payload})
+        if len(results) == 6:
+            break
+    return results
+
+
+def retrieve_by_field(db, current, plant_scope, field, filters):
+    def match_key(value):
+        key = normalized(value or "")
+        return key.removeprefix("apcotex") if field == "product" else key
+
+    target = match_key(current.data.get(field))
+    if not target or (field == "category" and target == "unclassified"):
+        return []
+    plants = ("Valia", "Taloja") if plant_scope == "both" else (plant_scope,)
+    exact = {
+        key: value
+        for key, value in filters.items()
+        if key in {"customer", "product", "batch", "status"} and key != field and value
+    }
+    candidates = db.scalars(
+        select(Complaint)
+        .where(
+            Complaint.eligible.is_(True), Complaint.plant.in_(plants), Complaint.id != current.id
+        )
+        .order_by(Complaint.data["date"].as_string().desc(), Complaint.id)
+    )
+    results = []
+    for case in candidates:
+        data = case.data
+        value = data.get(field)
+        product = data.get("product")
+        if field == "product" and match_key(product) in {"", "unspecifiedreviewsource", "na"}:
+            # Some legacy registers put the grade before the slash in the batch field.
+            grade, separator, _ = data.get("batch", "").partition("/")
+            if separator and grade.strip().casefold().startswith("apcotex "):
+                value = product = grade.strip()
+        if (
+            data.get("importExcludedReason")
+            or match_key(value) != target
+            or any(data.get(key) != value for key, value in exact.items())
+        ):
+            continue
+        results.append(
+            {
+                "id": case.id,
+                "complaint_id": case.id,
+                "version": case.version,
+                "plant": case.plant,
+                "customer": data.get("customer"),
+                "product": product,
+                "batch": data.get("batch"),
+                "category": data.get("category"),
+                "status": data.get("status"),
+                "section": "complaint",
+                "text": data.get("statement"),
+                "match_basis": field,
+                "historical_test_approval": data.get("reviewComment", "").startswith(
+                    TEST_APPROVAL_MARKER
+                ),
+                "legacy_status": data.get("legacyStatus", ""),
+                "source_refs": [
+                    {key: value for key, value in ref.items() if key != "raw"}
+                    for ref in data.get("sourceRefs", [])
+                ],
+            }
+        )
         if len(results) == 6:
             break
     return results

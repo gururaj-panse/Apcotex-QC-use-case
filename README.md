@@ -19,7 +19,7 @@ Quality Officers prepare investigations and RCA/CAPA drafts. Quality Managers re
 - Customer email library grouped by batch or complaint, with reply threads, preserved attachments, and duplicate detection.
 - Document parsing and deterministic QC comparisons, including automatic workbook parameter detection.
 - OpenAI RCA and CAPA drafting with source references, context coverage, and generation metadata.
-- Retrieval from eligible approved history using Qdrant; PostgreSQL vector storage for the small local demo.
+- Retrieval from eligible approved history using PostgreSQL and pgvector. The RCA workbench supports semantic similarity and lookup by customer, product, or complaint category.
 - PDF reports and downloadable Outlook `.eml` drafts containing the approved report. Sending remains a user action in Outlook.
 - Dashboard, reports, analytics, and local register search. The chat screen searches loaded records; it is not a general AI assistant.
 
@@ -35,13 +35,11 @@ Follow [Installation and setup](#installation-and-setup) and [Running the applic
 flowchart LR
     Browser[Browser on localhost or server IP] --> Web[Vite frontend on port 5173]
     Web -->|/api/v1 proxy| API[FastAPI API on port 8000]
-    API --> DB[(PostgreSQL)]
+    API --> DB[(PostgreSQL with pgvector)]
     API --> Files[(Immutable source files)]
-    API --> Vectors[(Qdrant or PostgreSQL vectors)]
     API --> AI[OpenAI API]
     Worker[Python job worker] --> DB
     Worker --> Files
-    Worker --> Vectors
     Worker --> AI
     Migrate[Alembic migrations] --> DB
 ```
@@ -55,7 +53,7 @@ Frontend and backend listen on `0.0.0.0`; browser requests reach the backend thr
 | Web UI        | React 19, TypeScript 5.9, React Router 7, Vite 7                      |
 | API           | Python 3.12+, FastAPI, Uvicorn, Pydantic Settings                     |
 | Persistence   | SQLAlchemy 2, Psycopg 3, PostgreSQL, Alembic                          |
-| Knowledge     | OpenAI Python SDK, Qdrant REST API, optional local PostgreSQL vectors |
+| Knowledge     | OpenAI embeddings, PostgreSQL storage, pgvector cosine search |
 | Files/reports | OpenPyXL, xlrd, pypdf, ReportLab, MIME email parsing                  |
 | Quality       | Vitest, Testing Library, ESLint, pytest, Ruff, Prettier               |
 
@@ -94,7 +92,8 @@ Runtime data, generated outputs, populated environment files, and parked deploym
 - Python **3.12+**, with `pip` and `venv`.
 - Node.js **22.12+** and npm. CI uses Node 24.
 - A running PostgreSQL server and a dedicated application database and role. The role needs permission to create and modify tables in its database schema.
-- An OpenAI API key and model access for AI drafting, embeddings, and historical retrieval. A Qdrant server is needed only if you select `VECTOR_STORE=qdrant`.
+- The pgvector extension installed on the PostgreSQL server and enabled in the application database. See the [Windows setup guide](docs/remote-desktop-setup.md).
+- An OpenAI API key and model access for semantic search, embedding new history, and AI drafting.
 
 ## Installation and setup
 
@@ -112,7 +111,7 @@ if (!(Test-Path .env)) { Copy-Item .env.example .env }
 
 On macOS or Linux, run `python3 -m venv .venv`, `source .venv/bin/activate`, `python -m pip install -r requirements.txt`, and `cp -n .env.example .env` from `backend/`.
 
-Set `DATABASE_URL` in `backend/.env` to the running PostgreSQL instance using the existing `postgresql+psycopg://` format. Replace the example password and URL-encode special characters. The example uses `VECTOR_STORE=postgres`, so only PostgreSQL is required for the local vector store. If you run Qdrant separately, set `VECTOR_STORE=qdrant` and point `QDRANT_URL` to that instance. Add your `OPENAI_API_KEY` privately if you need AI features.
+Set `DATABASE_URL` in `backend/.env` to the running PostgreSQL instance using the existing `postgresql+psycopg://` format. Replace the example password and URL-encode special characters. Set `VECTOR_STORE=postgres` and enable pgvector in that database with `CREATE EXTENSION IF NOT EXISTS vector;` after installing the extension on the server. Add your `OPENAI_API_KEY` privately if you need AI features.
 
 If PostgreSQL is running and you still need a local application database, connect with `psql -U postgres -d postgres` (or use your PostgreSQL administrator account), then run:
 
@@ -167,8 +166,7 @@ npm ci
 | `CORS_ORIGINS`                             | Allowed browser origins and mutation checks | JSON array; include the exact browser origin for LAN use             |
 | `VITE_API_BASE_URL`                        | Public JSON API prefix                      | Keep `/api/v1` for the frontend proxy and file/report routes         |
 | `STORAGE_ROOT`                             | Immutable upload storage                    | Defaults to `backend/var`                                            |
-| `VECTOR_STORE`                             | Vector backend                              | Example uses `postgres`; set `qdrant` to use Qdrant                  |
-| `QDRANT_URL` / `QDRANT_API_KEY`            | Optional Qdrant destination/authentication  | Configure only when using Qdrant                                     |
+| `VECTOR_STORE`                             | Vector backend                              | Set `postgres` for PostgreSQL and pgvector                  |
 | `OPENAI_API_KEY`                           | Backend-only provider credential            | Never place credentials in frontend environment variables            |
 | `OPENAI_MODEL`                             | Generation model                            | Existing default `gpt-6-luna`; verify account access                 |
 | `EMBEDDING_MODEL` / `EMBEDDING_DIMENSIONS` | Embedding configuration                     | Defaults: `text-embedding-3-small` / `1536`                          |
@@ -178,7 +176,7 @@ See [backend example](backend/.env.example) and [frontend example](frontend/.env
 
 ## Running the application
 
-Start PostgreSQL and complete [Installation and setup](#installation-and-setup) first. If you use Qdrant, start your local Qdrant service as well. Add this setting to `backend/.env` to run the API and worker together:
+Start the PostgreSQL Windows service and complete [Installation and setup](#installation-and-setup). For the company computer, see [Remote desktop setup](docs/remote-desktop-setup.md). Set the following in `backend/.env` to run the API and worker together.
 
 ```dotenv
 RUN_WORKER_WITH_API=true
@@ -248,7 +246,7 @@ See [API integration](docs/api-integration.md) for the endpoint catalog and erro
 
 ## Database design
 
-PostgreSQL stores users, hashed sessions, complaint documents, version snapshots, file metadata, emails, generation runs, job leases, and runtime settings. Uploads live on persistent storage; Qdrant stores derived vectors. Alembic owns schema changes; application startup does not create tables.
+PostgreSQL stores users, hashed sessions, complaint documents, version snapshots, file metadata, emails, generation runs, job leases, and runtime settings. Uploads live on persistent storage. PostgreSQL also stores derived vectors in `local_vector_points`, and pgvector computes cosine similarity. Alembic manages the application tables.
 
 See [Database schema management](backend/migrations/README.md) and the [RAG pipeline](docs/rag-pipeline.md) for schema and persistence details.
 
@@ -271,7 +269,7 @@ python -m ruff format --check .
 python -m pytest -q
 ```
 
-Backend tests use isolated SQLite fixtures by default. Optional Qdrant integration skips if the service is unavailable. On Windows, `python tests/run_postgres.py` exercises a disposable PostgreSQL cluster. Use `TEST_DATABASE_URL` only for a disposable database because fixtures replace test users.
+Backend tests use isolated SQLite fixtures by default. On Windows, `python tests/run_postgres.py` exercises a disposable PostgreSQL cluster. Use `TEST_DATABASE_URL` only for a disposable database because fixtures replace test users.
 
 ## Troubleshooting
 

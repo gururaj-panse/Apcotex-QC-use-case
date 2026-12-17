@@ -28,7 +28,7 @@ from app.modules.knowledge.complaint_workbook import workbook_evidence
 from app.modules.knowledge.context import context_for
 from app.modules.knowledge.llm import ProviderUnavailable, generate
 from app.modules.knowledge.numerical import compare
-from app.modules.knowledge.vectors import retrieve
+from app.modules.knowledge.vectors import retrieve, retrieve_by_field
 
 router = APIRouter(tags=["RAG and generation"])
 
@@ -43,19 +43,26 @@ class GenerationRequest(RetrievalRequest):
     cause_id: str | None = None
 
 
+class HistoricalSearchRequest(RetrievalRequest):
+    basis: Literal["semantic", "customer", "product", "category"] = "semantic"
+
+
 @router.post("/complaints/{case_id}/retrieve", dependencies=[Depends(csrf_guard)])
 def retrieval(
     case_id: str,
-    body: RetrievalRequest,
+    body: HistoricalSearchRequest,
     db: Session = Depends(get_session),
     user: User = Depends(require("investigations")),
 ):
     case = get_case(db, case_id)
     try:
+        scope = body.plant_scope or case.plant
+        if body.basis != "semantic":
+            return retrieve_by_field(db, case, scope, body.basis, body.filters)
         return retrieve(
             db,
             " ".join([case.data["product"], case.data["statement"], case.data.get("batch", "")]),
-            body.plant_scope or case.plant,
+            scope,
             body.filters,
             case.id,
         )

@@ -40,6 +40,7 @@ def test_vector_plant_filter_versions_and_revocation(auth_client, monkeypatch, s
                     site=plant,
                     customer="Synthetic vector test",
                     product="Test grade",
+                    category="Application performance",
                     date="2026-12-01",
                     statement="Synthetic approved complaint",
                     status="Approved",
@@ -88,6 +89,12 @@ def test_vector_plant_filter_versions_and_revocation(auth_client, monkeypatch, s
             assert result.status_code == 200
             assert [hit["complaint_id"] for hit in result.json()] == ids[1:]
         assert client.post(route, json={"plant_scope": "unknown"}).status_code == 422
+        for basis in ("customer", "product", "category"):
+            result = client.post(route, json={"plant_scope": "both", "basis": basis})
+            assert result.status_code == 200
+            [match] = result.json()
+            assert match["complaint_id"] == ids[1]
+            assert match["match_basis"] == basis and "score" not in match
     finally:
         if store == "qdrant":
             with vectors.connection() as api:

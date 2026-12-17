@@ -1,7 +1,18 @@
 # Architecture
 
-Current implementation: React/Vite frontend, modular FastAPI backend, PostgreSQL
-system of record, immutable filesystem sources and persistent Qdrant vectors.
+React and Vite serve the frontend. FastAPI uses PostgreSQL as the system of record and
+pgvector for semantic ranking. The Windows deployment runs PostgreSQL as a host service.
+
+```mermaid
+flowchart LR
+    Browser[React and Vite] --> API[FastAPI]
+    API --> DB[(PostgreSQL with pgvector)]
+    API --> Files[Original files]
+    API --> OpenAI[OpenAI query embeddings and drafts]
+    Worker[Background worker] --> OpenAI
+    Worker --> DB
+    Worker --> Files
+```
 See [RAG pipeline](rag-pipeline.md) for schema, source findings, workflow and technical details.
 
 Frontend pages use WorkspaceProvider and separate API services. The provider loads
@@ -15,6 +26,6 @@ comparisons, OpenAI integration and retrieval. Shared config/logging/session set
 stays in core/db. Alembic owns schema revisions; application startup never mutates
 schemas using create_all.
 
-Runtime files and external data are ignored by Git. Backups must include PostgreSQL,
-`STORAGE_ROOT`, and Qdrant storage if Qdrant is selected. Local setup uses an existing
-PostgreSQL service and can use a separate local Qdrant instance.
+Runtime files and external data are ignored by Git. Back up PostgreSQL and the
+configured `STORAGE_ROOT` together. A database backup includes the historical embeddings.
+See [Remote desktop setup](remote-desktop-setup.md) for moving the application and data.

@@ -92,6 +92,16 @@ def test_complaint_only_uses_registered_product_and_plant_reference(auth_client)
         assert reference.id in context_for(db, case, [])["allowed_reference_ids"]
         prompt = context_for(db, case, [])["numerical_findings"][0]
         assert prompt["rows"][0]["reference_basis"] == "stored_ok_batch"
+        for role in ("OK", "Reference"):
+            complaint.parsed = {"tables": [*tables("Complaint", 10), *tables(role, 20)]}
+            report = workbook_evidence(db, case)["reports"][0]
+            row = next(r for r in report["rows"] if r["key"] == "dcs/flow_styr11_27")
+            assert row["reference_basis"] == "ok_batch"
+            assert row["reference"]["mean"] == "21"
+            assert row["difference"] == "-10"
+            assert row["reference"]["source_id"] == complaint.id
+            assert "registered_reference" not in report
+        complaint.parsed = {"tables": tables("Complaint", 10)}
         changed = deepcopy(case.data)
         changed["product"] = "Other grade"
         case.data = changed

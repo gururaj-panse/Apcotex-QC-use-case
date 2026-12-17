@@ -25,7 +25,7 @@ class Settings(BaseSettings):
     qdrant_url: str = "http://127.0.0.1:6333"
     qdrant_collection_prefix: str = Field(default="apcotex", pattern=r"^[A-Za-z0-9_-]{1,70}$")
     qdrant_api_key: str = ""
-    vector_store: Literal["qdrant", "postgres"] = "qdrant"
+    vector_store: Literal["qdrant", "postgres"] = "postgres"
     max_upload_bytes: int = 25 * 1024 * 1024
     context_token_limit: int = 24000
 

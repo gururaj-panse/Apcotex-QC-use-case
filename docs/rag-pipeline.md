@@ -1,8 +1,7 @@
 # Complaint investigation and RAG pipeline
 
-Implementation and source inspection: 1 December 2026. This document describes the
-current backend implementation; it supersedes the browser-only architecture phase.
-OpenAI calls are implemented but have not been exercised with live credentials.
+The investigation workflow uses PostgreSQL for complaint records and historical
+embeddings, pgvector for semantic ranking, and OpenAI for embeddings and drafts.
 
 ## Components and data flow
 
@@ -19,9 +18,9 @@ flowchart LR
   Parse --> DB
   Manager[Manager validation / approval] --> API
   Worker --> Emb[OpenAI embeddings]
-  Emb --> Vectors[(Persistent Qdrant)]
-  API --> Retrieve[Plant filter and current-version eligibility check]
-  Retrieve --> Vectors
+  Emb --> DB
+  API --> Retrieve[Semantic or saved-field retrieval]
+  Retrieve --> DB
   Retrieve --> Context[Bounded context and source references]
   DB --> Context
   Context --> OpenAI[Separate RCA and CAPA OpenAI calls]
@@ -30,7 +29,8 @@ flowchart LR
 ```
 
 PostgreSQL remains authoritative for eligibility, current version, approval and user
-permissions. Qdrant stores searchable derived chunks. Original bytes use SHA-256
+permissions. PostgreSQL stores searchable derived chunks in `local_vector_points`.
+Original bytes use SHA-256
 content-addressed storage under STORAGE_ROOT. No browser-only storage is used by the
 current business workflow; legacy mock modules remain fixtures, not a fallback.
 
@@ -45,10 +45,13 @@ current business workflow; legacy mock modules remain fixtures, not a fallback.
 | email_messages        | Original source ID, identifiers, headers, body, attachment references and reviewed associations      |
 | generation_runs       | Input case version, model, exact context snapshot/hash, structured result, usage and safe error code |
 | pipeline_jobs         | Durable kind/target/status/attempts/lease/results and next retry time                                |
-| runtime_settings      | Admin's optional generation model override                                                           |
+| runtime_settings      | Generation model override and registered plant/product QC workbooks                                   |
+| local_vector_points   | Historical embeddings, collection identity, case version and source references                      |
 
 Migration `0002_case_pipeline` adds the seven business/pipeline tables after
-`0001_auth`; `0003_email_uniqueness` enforces per-plant message uniqueness. Upload originals and database/vector volumes require coordinated backups.
+`0001_auth`. Revision `0003_email_uniqueness` enforces per-plant message uniqueness,
+and `0004_local_vectors` adds the embeddings table. Back up PostgreSQL and the upload
+storage together.
 JSON packages retain existing frontend shapes; indexed relational columns support
 plant/eligibility/version queries without an unnecessary redesign of existing screens.
 
@@ -140,16 +143,23 @@ or synthetic-vector fallback in runtime code.
 
 Approved case sections become 1,600-character chunks with 200-character overlap:
 complaint, RCA, validated causes, CAPA, reviewed evidence summaries and appropriate
-reviewed communication context. Qdrant uses cosine similarity. Collection identity
+reviewed communication context. PostgreSQL stores the embeddings as numeric arrays
+and pgvector computes exact cosine similarity at query time. Collection identity
 includes model/dimensions; metadata contains plant, customer, product, batch, status,
 case ID/version, section/offset and source references.
 
 The RCA workbench can search Valia, Taloja or both plants. The selection applies to the
 manual evidence preview and RCA generation. Requests without a selection use the
 complaint's plant. Optional exact customer, product, batch and status filters apply to
-the selected plants. Up to 30 hits
-are ranked; duplicate case/section hits are suppressed and at most six excerpts enter
-context. SQL rechecks eligibility, plant, current case version and indexed version.
+the selected plants. Semantic search ranks up to 30 hits, suppresses duplicate
+case/section hits and returns at most six excerpts. The API rechecks eligibility, plant,
+current case version and indexed version.
+
+Manual Customer, Product and Complaint category retrieval matches the saved field
+on the current complaint against eligible history in the selected plants and returns
+up to six complaint records. These modes query PostgreSQL directly. Category matching
+requires a recorded category. Imported history marked Unclassified contributes no
+category matches. RCA generation uses semantic retrieval.
 Stale or reopened cases are rejected even if their vectors have not yet been deleted.
 Similarity provides an analogy, never proof about a new complaint.
 
@@ -198,7 +208,9 @@ database records and require retention/access controls.
 ## Deterministic numerical comparisons
 
 For attached P-8815-style workbooks, the Evidence tab compares the complaint and OK/reference
-tabs after parsing. Batch processing includes measurements by stage and sample order and QC
+tabs after parsing. Uploaded OK/reference sheets take priority. The registered workbook
+for the same plant and product supplies any missing reference sheet types. Batch processing
+includes measurements by stage and sample order and QC
 results for dispatch, counter and returned samples. The specification or target supplies the
 reference where an OK reading is missing.
 DCS comparisons use each tag's count, minimum, maximum and arithmetic mean over its recorded

@@ -1,12 +1,10 @@
 import { useAuth } from '../auth/AuthProvider';
 import { useState, type FormEvent } from 'react';
 import { useNavigate } from 'react-router-dom';
-import { Save, FileText } from 'lucide-react';
+import { Save } from 'lucide-react';
 import { useWorkspace } from '../../app/WorkspaceProvider';
-import { Field, PageHeader, Panel, UploadBox } from '../../components/ui';
+import { Field, PageHeader, Panel } from '../../components/ui';
 import { newComplaint } from '../../services/mock/seed';
-import { storeFile } from '../../services/files';
-import { uid } from '../../lib/format';
 import type { Complaint } from '../../domain/types';
 
 export function RegistrationPage() {
@@ -15,27 +13,7 @@ export function RegistrationPage() {
   const navigate = useNavigate();
   const [draft, setDraft] = useState(newComplaint);
   const [error, setError] = useState('');
-  const [uploading, setUploading] = useState(false);
   const set = (key: keyof Complaint, value: string) => setDraft((d) => ({ ...d, [key]: value }));
-  async function upload(files: File[]) {
-    setError('');
-    setUploading(true);
-    try {
-      for (const file of files) {
-        if (!/\.(pdf|xlsx?|docx)$/i.test(file.name))
-          throw new Error('Choose PDF, XLS, XLSX or DOCX files.');
-        if (file.size > 20 * 1024 * 1024)
-          throw new Error('Each document must be 20 MB or smaller.');
-        const id = uid();
-        await storeFile(id, file, draft.site);
-        setDraft((d) => ({ ...d, files: [...d.files, { id, name: file.name, size: file.size }] }));
-      }
-    } catch (e) {
-      setError((e as Error).message);
-    } finally {
-      setUploading(false);
-    }
-  }
   async function submit(e: FormEvent) {
     e.preventDefault();
     try {
@@ -55,7 +33,7 @@ export function RegistrationPage() {
     <>
       <PageHeader
         title="Register a complaint"
-        description="Enter the details, attach the original complaint, and confirm the record before investigation."
+        description="Enter the complaint details and confirm the record before investigation."
       />
       <form onSubmit={submit}>
         <Panel
@@ -85,12 +63,7 @@ export function RegistrationPage() {
               </Field>
             ))}
             <Field label="Plant *">
-              <select
-                required
-                value={draft.site}
-                disabled={draft.files.length > 0}
-                onChange={(e) => set('site', e.target.value)}
-              >
+              <select required value={draft.site} onChange={(e) => set('site', e.target.value)}>
                 <option value="">Select plant</option>
                 <option>Valia</option>
                 <option>Taloja</option>
@@ -136,30 +109,6 @@ export function RegistrationPage() {
             </Field>
           </div>
         </Panel>
-        <Panel
-          title="Upload the original complaint"
-          description="PDF, Excel or Word documents · originals are preserved on the backend."
-        >
-          <UploadBox
-            accept=".pdf,.xls,.xlsx,.docx"
-            multiple
-            onFiles={upload}
-            disabled={uploading}
-            description="Choose one or more files · up to 20 MB each"
-          />
-          {draft.files.map((f) => (
-            <div className="file-row" key={f.id}>
-              <FileText size={18} />
-              <span>{f.name}</span>
-              <span className="muted small">Original preserved</span>
-            </div>
-          ))}
-          <div className="callout">
-            Originals are stored on the backend and parsed in the background. Review and confirm the
-            fields manually before registration; automatic complaint-field inference is not
-            performed.
-          </div>
-        </Panel>
         {error && (
           <p className="error" role="alert">
             {error}
@@ -169,7 +118,7 @@ export function RegistrationPage() {
           <button type="button" className="button" onClick={() => navigate('/complaints')}>
             Cancel
           </button>
-          <button className="button primary" disabled={uploading}>
+          <button className="button primary">
             <Save size={17} />
             Register & investigate
           </button>
