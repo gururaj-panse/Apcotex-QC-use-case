@@ -1,9 +1,9 @@
 import type { Complaint, WorkspaceData } from '../../domain/types';
-import { today } from '../../lib/format';
+import { today, uid } from '../../lib/format';
 
 export function newComplaint(): Complaint {
   return {
-    id: `CC-${today().slice(0, 4)}-${crypto.randomUUID().slice(0, 6).toUpperCase()}`,
+    id: `CC-${today().slice(0, 4)}-${uid().slice(0, 6).toUpperCase()}`,
     customer: '',
     product: '',
     date: today(),
